@@ -1,9 +1,9 @@
 <?php $title = 'Bán hàng POS'; ?>
-<h2>🛒 Bán hàng POS</h2>
+<h2>Bán hàng POS</h2>
 <div class="pos" id="pos" data-csrf="<?= csrf_token() ?>" data-checkout="<?= url('pos/checkout') ?>"
      data-bank='<?= e(json_encode($bank, JSON_UNESCAPED_UNICODE)) ?>' data-store="<?= e(Setting::get('store_name')) ?>">
   <section class="card pos-left">
-    <label class="scanbox">🔎 Quét mã vạch hoặc gõ tên sản phẩm<input id="search" autofocus autocomplete="off" placeholder="Quét mã vạch rồi Enter…"></label>
+    <label class="scanbox">Quét mã vạch hoặc tìm sản phẩm<input id="search" autofocus autocomplete="off" placeholder="Quét mã vạch rồi nhấn Enter…"></label>
     <div id="results" class="results"></div>
     <div class="grid-products" id="grid"></div>
   </section>
@@ -17,7 +17,7 @@
   <div class="modal" id="payModal" hidden><div class="modal-box">
     <h3>Thanh toán</h3>
     <p class="total"><span>Cần thu</span><b id="payTotal"></b></p>
-    <div class="seg"><label><input type="radio" name="method" value="cash" checked> 💵 Tiền mặt</label><label><input type="radio" name="method" value="transfer"> 📱 VietQR</label></div>
+    <div class="seg"><label><input type="radio" name="method" value="cash" checked> Tiền mặt</label><label><input type="radio" name="method" value="transfer"> VietQR</label></div>
     <div id="cashBox"><label>Khách đưa<input id="paid" type="number" min="0" step="1000"></label><p>Tiền thừa: <b id="change">0 đ</b></p></div>
     <div id="qrBox" hidden class="center"><img id="qrImg" alt="VietQR" width="260"><p class="muted">Quét mã để chuyển khoản, sau đó xác nhận khi khách đã chuyển.</p></div>
     <p id="payError" class="alert error" hidden></p>
