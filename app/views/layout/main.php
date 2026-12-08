@@ -38,6 +38,7 @@ $f = flash();
 <title><?= e($title ?? 'Quản lý cửa hàng') ?> - Red Mart</title>
 <link rel="stylesheet" href="<?= asset('css/style.css') ?>">
 <link rel="stylesheet" href="<?= asset('css/retail-theme.css') ?>">
+<link rel="stylesheet" href="<?= asset('css/motion.css') ?>">
 </head>
 <body class="app-shell">
 <aside class="sidebar">
