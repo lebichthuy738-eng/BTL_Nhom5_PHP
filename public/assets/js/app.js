@@ -1,11 +1,10 @@
-// Tiện ích chung: xác nhận thao tác nguy hiểm, loading và thông báo.
+// Tiện ích giao diện: xác nhận thao tác, loading form, validation và thông báo.
 (function () {
   var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function setSubmitting(form, submitting) {
     var controls = form.querySelectorAll('button[type="submit"], button:not([type]), input[type="submit"]');
     form.setAttribute('aria-busy', submitting ? 'true' : 'false');
-
     controls.forEach(function (control) {
       if (submitting) {
         if (!control.dataset.originalLabel) {
@@ -49,6 +48,17 @@
       setSubmitting(form, false);
       delete form.dataset.submitting;
     }, 15000);
+  });
+
+  document.addEventListener('invalid', function (event) {
+    var form = event.target.form;
+    if (form) form.classList.add('has-validation-error');
+  }, true);
+  document.addEventListener('input', function (event) {
+    var form = event.target.form;
+    if (form && form.classList.contains('has-validation-error') && form.checkValidity()) {
+      form.classList.remove('has-validation-error');
+    }
   });
 
   document.addEventListener('keydown', function (event) {
