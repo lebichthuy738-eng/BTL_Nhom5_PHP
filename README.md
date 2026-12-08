@@ -1,4 +1,5 @@
 # Hệ thống quản lý bán hàng và tồn kho cửa hàng tạp hóa (Nhóm 5)
+Tải về đổi tên thư mục thành "grocery"
 
 PHP 8.x (MVC tự xây) · MySQL/MariaDB (InnoDB) · PDO Prepared Statements · HTML5/CSS3/JavaScript (AJAX) · VietQR · xuất Excel bằng ZipArchive.
 
