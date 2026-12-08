@@ -1,15 +1,12 @@
-// Tiện ích chung: xác nhận trước thao tác nguy hiểm, hạn chế gửi biểu mẫu lặp,
-// phản hồi loading và ẩn thông báo sau một khoảng thời gian.
+// Tiện ích chung: xác nhận thao tác nguy hiểm, loading và thông báo.
 (function () {
   var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  function submitControls(form) {
-    return form.querySelectorAll('button[type="submit"], button:not([type]), input[type="submit"]');
-  }
-
   function setSubmitting(form, submitting) {
+    var controls = form.querySelectorAll('button[type="submit"], button:not([type]), input[type="submit"]');
     form.setAttribute('aria-busy', submitting ? 'true' : 'false');
-    submitControls(form).forEach(function (control) {
+
+    controls.forEach(function (control) {
       if (submitting) {
         if (!control.dataset.originalLabel) {
           control.dataset.originalLabel = control.tagName === 'INPUT' ? control.value : control.textContent;
@@ -47,7 +44,6 @@
 
     form.dataset.submitting = 'true';
     setSubmitting(form, true);
-    // Recover controls if the browser stays on the page after a server/network error.
     window.setTimeout(function () {
       if (!form.isConnected) return;
       setSubmitting(form, false);
@@ -65,7 +61,7 @@
       alert.classList.add('flash-hiding');
       window.setTimeout(function () {
         if (alert.parentNode) alert.remove();
-      }, reducedMotion ? 0 : 220);
+      }, reducedMotion ? 0 : 180);
     }, 6000);
   });
 })();
