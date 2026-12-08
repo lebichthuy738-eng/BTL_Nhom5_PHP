@@ -27,7 +27,7 @@ $icons = [
     'triangle-alert' => '<path d="m10.3 3.9-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3.1l-8-14a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4m0 4h.01"/>',
     'chart-no-axes-column-increasing' => '<path d="M5 21V10m7 11V3m7 18v-7"/>',
     'users' => '<path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>',
-    'settings' => '<path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.8 1l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.8-1l-1.7.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-2l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.8-1l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.8 1l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1 0 2Z"/>',
+    'settings' => '<path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z"/><path d="m19.4 15 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.8 1l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.8-1l-1.7.7-1.4-2.4 1.4-1.1a8 8 0 0 1 0-2l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.8-1l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.8 1l1.7-.7 1.4 2.4-1.4 1.1a8 8 0 0 1 0 2Z"/>',
 ];
 $alertCount = Alert::count();
 $f = flash();
@@ -35,14 +35,14 @@ $f = flash();
 <html lang="vi">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title><?= e($title ?? 'Quản lý cửa hàng') ?> - <?= e(Setting::get('store_name', 'Chiến Mùi')) ?></title>
+<title><?= e($title ?? 'Quản lý cửa hàng') ?> - Red Mart</title>
 <link rel="stylesheet" href="<?= asset('css/style.css') ?>">
 <link rel="stylesheet" href="<?= asset('css/retail-theme.css') ?>">
 </head>
 <body class="app-shell">
 <aside class="sidebar">
-  <a class="brand" href="<?= url('dashboard/index') ?>" aria-label="Trang tổng quan">
-    <span class="brand-mark">CM</span><span class="brand-copy"><strong><?= e(Setting::get('store_name', 'Chiến Mùi')) ?></strong><small>QUẢN LÝ BÁN LẺ</small></span>
+  <a class="brand" href="<?= url('dashboard/index') ?>" aria-label="Red Mart - Trang tổng quan">
+    <img class="brand-logo" src="<?= asset('images/redmart-logo.webp') ?>" alt="Red Mart">
   </a>
   <div class="nav-caption">KHÔNG GIAN LÀM VIỆC</div>
   <nav aria-label="Điều hướng chính">
@@ -63,7 +63,7 @@ $f = flash();
   </div>
 </aside>
 <main class="content">
-  <header class="topbar"><div><span class="topbar-kicker">CHIẾN MÙI · QUẢN LÝ CỬA HÀNG</span><h1><?= e($title ?? 'Tổng quan') ?></h1></div><div class="topbar-user"><?= e($u['name']) ?></div></header>
+  <header class="topbar"><div><span class="topbar-kicker">RED MART · QUẢN LÝ CỬA HÀNG</span><h1><?= e($title ?? 'Tổng quan') ?></h1></div><div class="topbar-user"><?= e($u['name']) ?></div></header>
   <?php if ($f): ?><div class="alert <?= e($f['type']) ?>" role="status"><?= e($f['msg']) ?></div><?php endif; ?>
   <?= $content ?>
 </main>

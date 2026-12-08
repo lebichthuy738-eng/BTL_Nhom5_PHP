@@ -1,8 +1,8 @@
 <!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Đăng nhập</title><link rel="stylesheet" href="<?= asset('css/style.css') ?>"></head>
+<title>Đăng nhập - Red Mart</title><link rel="stylesheet" href="<?= asset('css/style.css') ?>"><link rel="stylesheet" href="<?= asset('css/retail-theme.css') ?>"></head>
 <body class="auth-page">
 <form class="auth-card" method="post" action="<?= url('auth/login') ?>">
-  <h1>🏪 <?= e(Setting::get('store_name', 'Tạp hóa')) ?></h1>
+  <img class="auth-logo" src="<?= asset('images/redmart-logo.webp') ?>" alt="Red Mart">
   <p class="muted">Đăng nhập hệ thống quản lý bán hàng</p>
   <?php if ($f = flash()): ?><div class="alert <?= e($f['type']) ?>"><?= e($f['msg']) ?></div><?php endif; ?>
   <?php if ($error): ?><div class="alert error"><?= e($error) ?></div><?php endif; ?>

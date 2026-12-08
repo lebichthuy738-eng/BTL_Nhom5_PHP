@@ -1,4 +1,4 @@
--- CSDL: Quản lý bán hàng và tồn kho cửa hàng tạp hóa (11 bảng)
+-- CSDL: Quản lý bán hàng và tồn kho cửa hàng tạp hóa Red Mart (11 bảng)
 CREATE DATABASE IF NOT EXISTS grocery_store CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE grocery_store;
 SET NAMES utf8mb4;
@@ -80,7 +80,7 @@ CREATE TABLE purchase_items (
   cost_price DECIMAL(12,2) NOT NULL,
   total DECIMAL(15,2) NOT NULL,
   expiry_date DATE NULL,
-  remaining_qty DECIMAL(10,2) NOT NULL DEFAULT 0.00,   -- số lượng còn lại của LÔ này (quản lý theo lô, bán theo FEFO)
+  remaining_qty DECIMAL(10,2) NOT NULL DEFAULT 0.00,
   CONSTRAINT fk_pi_po FOREIGN KEY (purchase_id) REFERENCES purchase_orders(id) ON DELETE CASCADE,
   CONSTRAINT fk_pi_pr FOREIGN KEY (product_id) REFERENCES products(id)
 ) ENGINE=InnoDB;
@@ -136,8 +136,8 @@ CREATE TABLE settings (
 -- ===== DỮ LIỆU MẪU =====
 -- admin / admin123 ; cashier / cashier123 ; PIN khôi phục: 123456 ; câu trả lời bảo mật: hanoi
 INSERT INTO users (name,username,password,role,recovery_pin,security_question,security_answer) VALUES
-('Quản trị viên','admin','$2y$10$BTxkenBFtQfPaAzv7vp0YOtLz0vPjOpeMfCI/XGAAiHtuaA3TJEES','admin','$2y$10$Q.J4l.CSZNDz1WGl8.Eo1.WePN9ZLD1.WsPR/8mDXTX9k.Yod1rla','Bạn sinh ra ở thành phố nào?','$2y$10$L.jeYSVtpKaVRBn1LfnkveJHK8d.6kLxgx2sUwd6FEQXWIbJl9NF6'),
-('Nhân viên bán hàng','cashier','$2y$10$m1BHOUHxzRlbDoFv4UWvPezCdh.wGRCwRpKyU4KkDNzFQh2JxJG7G','cashier','$2y$10$Q.J4l.CSZNDz1WGl8.Eo1.WePN9ZLD1.WsPR/8mDXTX9k.Yod1rla','Bạn sinh ra ở thành phố nào?','$2y$10$L.jeYSVtpKaVRBn1LfnkveJHK8d.6kLxgx2sUwd6FEQXWIbJl9NF6');
+('Quản trị viên','admin','$2y$10$BTxkenBFtQfPaAzv7vp0YOtLz0vPjOpeMfCI/XGAAiHtuaA3TJEES','admin','$2y$10$Q.J4l.CSZNDz1WGl8.Eo1.WePN9ZLD1.WsPR/8mDXTX9k.Yod1rla','Bạn sinh ra ở thành phố nào?','$2y$10$L.jyeYSVtpKaVRBn1LfnkveJHK8d.6kLgx2sUwd6FEQXWIbJl9NF6'),
+('Nhân viên bán hàng','cashier','$2y$10$m1BHOUHxzRlbDoFv4UWvPezCdh.wGRCwRpKyU4KkDNzFQh2JxJG7G','cashier','$2y$10$Q.J4l.CSZNDz1WGl8.Eo1.WePN9ZLD1.WsPR/8mDXTX9k.Yod1rla','Bạn sinh ra ở thành phố nào?','$2y$10$L.jyeYSVtpKaVRBn1LfnkveJHK8d.6kLgx2sUwd6FEQXWIbJl9NF6');
 
 INSERT INTO customers (id,name) VALUES (1,'Khách lẻ');
 
@@ -155,14 +155,13 @@ INSERT INTO products (category_id,supplier_id,barcode,name,unit,cost_price,sell_
 (3,2,'8936036020016','Nước mắm Nam Ngư 500ml','chai',28000,36000,4,5,DATE_ADD(CURDATE(),INTERVAL 400 DAY)),
 (4,1,'8934868121109','Nước rửa chén Sunlight 750g','chai',22000,29000,15,5,NULL);
 
--- Tồn đầu kỳ của dữ liệu mẫu được ghi thành 1 phiếu nhập (mỗi sản phẩm = 1 lô) để quản lý theo lô
 INSERT INTO purchase_orders (order_code,supplier_id,user_id,total,note)
   SELECT 'PN000001', NULL, 1, SUM(stock*cost_price), 'Tồn đầu kỳ (dữ liệu mẫu)' FROM products;
 INSERT INTO purchase_items (purchase_id,product_id,quantity,cost_price,total,expiry_date,remaining_qty)
   SELECT 1, id, stock, cost_price, stock*cost_price, expiry_date, stock FROM products WHERE stock>0;
 INSERT INTO stock_movements (product_id,user_id,type,quantity,before_stock,after_stock,reference_type,reference_id,note)
   SELECT id, 1, 'in', stock, 0, stock, 'initial', 1, 'Tồn đầu kỳ' FROM products WHERE stock>0;
--- Lô thứ 2 của Mì Hảo Hảo (HSD xa hơn lô đầu) để minh họa bán theo lô hết hạn sớm trước
+
 INSERT INTO purchase_orders (order_code,supplier_id,user_id,total,note) VALUES ('PN000002',2,1,192000,'Nhập thêm lô mới');
 INSERT INTO purchase_items (purchase_id,product_id,quantity,cost_price,total,expiry_date,remaining_qty)
   VALUES (2,3,60,3200,192000,DATE_ADD(CURDATE(),INTERVAL 180 DAY),60);
@@ -171,7 +170,7 @@ INSERT INTO stock_movements (product_id,user_id,type,quantity,before_stock,after
   VALUES (3,1,'in',60,100,160,'purchase',2,'Nhập hàng PN000002');
 
 INSERT INTO settings (setting_key,setting_value,description) VALUES
-('store_name','Tạp hóa Nhóm 5','Tên cửa hàng'),
+('store_name','Red Mart','Tên cửa hàng'),
 ('store_address','Hà Nội','Địa chỉ cửa hàng'),
 ('store_phone','0900000000','Số điện thoại cửa hàng'),
 ('bank_bin','970436','Mã BIN ngân hàng (VD: 970436 = Vietcombank)'),
