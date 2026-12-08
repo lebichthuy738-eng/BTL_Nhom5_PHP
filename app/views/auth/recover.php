@@ -1,7 +1,8 @@
 <!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Khôi phục mật khẩu</title><link rel="stylesheet" href="<?= asset('css/style.css') ?>"></head>
+<title>Khôi phục mật khẩu - Red Mart</title><link rel="stylesheet" href="<?= asset('css/style.css') ?>"><link rel="stylesheet" href="<?= asset('css/retail-theme.css') ?>"></head>
 <body class="auth-page">
 <form class="auth-card" method="post" action="<?= url('auth/recover') ?>">
+  <img class="auth-logo" src="<?= asset('images/redmart-logo.webp') ?>" alt="Red Mart">
   <h1>Khôi phục mật khẩu</h1>
   <?php if ($error): ?><div class="alert error"><?= e($error) ?></div><?php endif; ?>
   <?= csrf_field() ?>

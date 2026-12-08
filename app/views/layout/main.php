@@ -63,7 +63,7 @@ $f = flash();
   </div>
 </aside>
 <main class="content">
-  <header class="topbar"><div><span class="topbar-kicker">RED MART · QUẢN LÝ CỬA HÀNG</span><h1><?= e($title ?? 'Tổng quan') ?></h1></div><div class="topbar-user"><?= e($u['name']) ?></div></header>
+  <header class="topbar"><div><span class="topbar-kicker">RED MART · HỆ THỐNG QUẢN LÝ SIÊU THỊ</span><h1><?= e($title ?? 'Tổng quan') ?></h1></div><div class="topbar-user"><?= e($u['name']) ?></div></header>
   <?php if ($f): ?><div class="alert <?= e($f['type']) ?>" role="status"><?= e($f['msg']) ?></div><?php endif; ?>
   <?= $content ?>
 </main>
