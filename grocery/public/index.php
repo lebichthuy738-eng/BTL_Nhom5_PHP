@@ -1,0 +1,40 @@
+<?php
+/** Front controller: index.php?r=controller/action */
+declare(strict_types=1);
+define('ROOT', dirname(__DIR__));
+$cfg = require ROOT . '/config/config.php';
+date_default_timezone_set($cfg['timezone']);
+ini_set('display_errors', $cfg['debug'] ? '1' : '0');
+
+session_set_cookie_params(['httponly' => true, 'samesite' => 'Lax']);
+session_start();
+
+require ROOT . '/core/helpers.php';
+spl_autoload_register(function (string $c) {
+    foreach (['core', 'app/models', 'app/controllers'] as $dir) {
+        $f = ROOT . "/$dir/$c.php";
+        if (is_file($f)) { require $f; return; }
+    }
+});
+
+$route = $_GET['r'] ?? (Auth::check() ? 'dashboard/index' : 'auth/login');
+[$ctl, $act] = array_pad(explode('/', $route, 2), 2, 'index');
+$ctl = preg_replace('/[^a-z]/', '', strtolower($ctl));
+$act = preg_replace('/[^a-zA-Z_]/', '', $act ?: 'index');
+$class = ucfirst($ctl) . 'Controller';
+
+try {
+    if (!class_exists($class) || !method_exists($class, $act) || $act === '__construct') {
+        http_response_code(404);
+        Controller::renderStatic('layout/404', [], Auth::check());
+        exit;
+    }
+    (new $class())->$act();
+} catch (Throwable $e) {
+    http_response_code(500);
+    if ($cfg['debug']) {
+        echo '<pre style="padding:16px;color:#b00">' . e($e->getMessage()) . "\n" . e($e->getTraceAsString()) . '</pre>';
+    } else {
+        echo 'Có lỗi xảy ra. Vui lòng thử lại sau.';
+    }
+}
