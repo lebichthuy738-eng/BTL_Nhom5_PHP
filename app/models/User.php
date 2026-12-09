@@ -4,7 +4,7 @@ class User
 {
     public static function all(): array
     {
-        return Database::all('SELECT id,name,username,role,phone,email,active,created_at FROM users ORDER BY id');
+        return Database::all('SELECT id,name,username,role,phone,email,active,created_at,avatar_path FROM users ORDER BY id');
     }
 
     public static function find(int $id): ?array
@@ -25,19 +25,19 @@ class User
     public static function create(array $d): int
     {
         return Database::insert(
-            'INSERT INTO users (name,username,password,role,phone,email,recovery_pin,security_question,security_answer,active)
-             VALUES (?,?,?,?,?,?,?,?,?,?)',
+            'INSERT INTO users (name,username,password,role,phone,email,recovery_pin,security_question,security_answer,active,avatar_path)
+             VALUES (?,?,?,?,?,?,?,?,?,?,?)',
             [$d['name'], $d['username'], password_hash($d['password'], PASSWORD_BCRYPT), 'cashier',
              $d['phone'] ?: null, $d['email'] ?: null,
              password_hash($d['pin'], PASSWORD_BCRYPT), $d['question'],
-             password_hash(mb_strtolower($d['answer']), PASSWORD_BCRYPT), 1]
+             password_hash(mb_strtolower($d['answer']), PASSWORD_BCRYPT), 1, $d['avatar_path'] ?? null]
         );
     }
 
     public static function update(int $id, array $d): void
     {
-        Database::exec('UPDATE users SET name=?, phone=?, email=?, security_question=? WHERE id=?',
-            [$d['name'], $d['phone'] ?: null, $d['email'] ?: null, $d['question'], $id]);
+        Database::exec('UPDATE users SET name=?, phone=?, email=?, security_question=?, avatar_path=? WHERE id=?',
+            [$d['name'], $d['phone'] ?: null, $d['email'] ?: null, $d['question'], $d['avatar_path'] ?? null, $id]);
         if ($d['password'] !== '') {
             Database::exec('UPDATE users SET password=? WHERE id=?', [password_hash($d['password'], PASSWORD_BCRYPT), $id]);
         }
@@ -64,11 +64,11 @@ class User
     {
         return (bool) Database::value(
             'SELECT (SELECT COUNT(*) FROM sales WHERE user_id=?) + (SELECT COUNT(*) FROM purchase_orders WHERE user_id=?)
-                  + (SELECT COUNT(*) FROM stock_movements WHERE user_id=?)', [$id, $id, $id]);
+                   + (SELECT COUNT(*) FROM stock_movements WHERE user_id=?)', [$id, $id, $id]);
     }
 
     public static function delete(int $id): void
     {
-        Database::exec("DELETE FROM users WHERE id=? AND role<>'admin'", [$id]);
+        Database::exec("DELETE FROM users WHERE id<>? AND role<>'admin'", [$id]);
     }
 }

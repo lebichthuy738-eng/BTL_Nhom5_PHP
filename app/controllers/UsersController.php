@@ -30,6 +30,15 @@ class UsersController extends Controller
             flash('Mã PIN phải gồm đúng 6 chữ số', 'error');
             redirect('users/index', $id ? ['id' => $id] : []);
         }
+
+        $oldUser = $id ? User::find($id) : null;
+        if ($id && !$oldUser) {
+            flash('Không tìm thấy tài khoản cần cập nhật', 'error');
+            redirect('users/index');
+        }
+        $uploadedAvatar = $this->storeAvatarUpload();
+        $d['avatar_path'] = $uploadedAvatar ?? ($oldUser['avatar_path'] ?? null);
+
         if ($id === 0) {
             if ($d['username'] === '' || strlen($d['password']) < 6 || $d['pin'] === '' || $d['answer'] === '') {
                 flash('Cần nhập tên đăng nhập, mật khẩu (≥6 ký tự), PIN và câu trả lời bảo mật', 'error');
@@ -47,9 +56,52 @@ class UsersController extends Controller
                 redirect('users/index', ['id' => $id]);
             }
             User::update($id, $d);
+            if ($uploadedAvatar !== null && $id === Auth::id()) {
+                $_SESSION['user']['avatar_path'] = $uploadedAvatar;
+            }
+            if ($uploadedAvatar !== null) {
+                $this->removeAvatar($oldUser['avatar_path'] ?? null);
+            }
             flash('Đã cập nhật tài khoản');
         }
         redirect('users/index');
+    }
+
+    /** Chỉ lưu ảnh raster đã kiểm tra, giới hạn 3 MB. */
+    private function storeAvatarUpload(): ?string
+    {
+        if (empty($_FILES['avatar']) || $_FILES['avatar']['error'] === UPLOAD_ERR_NO_FILE) return null;
+        $file = $_FILES['avatar'];
+        if ($file['error'] !== UPLOAD_ERR_OK || $file['size'] > 3 * 1024 * 1024) {
+            flash('Ảnh đại diện không hợp lệ hoặc vượt quá 3 MB', 'error');
+            redirect('users/index');
+        }
+        $image = @getimagesize($file['tmp_name']);
+        $extensions = [IMAGETYPE_JPEG => 'jpg', IMAGETYPE_PNG => 'png', IMAGETYPE_GIF => 'gif', IMAGETYPE_WEBP => 'webp'];
+        if (!$image || !isset($extensions[$image[2]])) {
+            flash('Chỉ chấp nhận ảnh JPG, PNG, GIF hoặc WEBP', 'error');
+            redirect('users/index');
+        }
+
+        $directory = ROOT . '/public/uploads/avatars';
+        if (!is_dir($directory) && !mkdir($directory, 0755, true) && !is_dir($directory)) {
+            flash('Không thể tạo thư mục lưu ảnh đại diện', 'error');
+            redirect('users/index');
+        }
+        $filename = bin2hex(random_bytes(16)) . '.' . $extensions[$image[2]];
+        if (!move_uploaded_file($file['tmp_name'], $directory . '/' . $filename)) {
+            flash('Không thể lưu ảnh đại diện. Hãy kiểm tra quyền ghi thư mục uploads.', 'error');
+            redirect('users/index');
+        }
+        return 'uploads/avatars/' . $filename;
+    }
+
+    private function removeAvatar(?string $path): void
+    {
+        if ($path && strpos($path, 'uploads/avatars/') === 0) {
+            $file = ROOT . '/public/' . $path;
+            if (is_file($file)) unlink($file);
+        }
     }
 
     public function toggle(): void
@@ -75,7 +127,9 @@ class UsersController extends Controller
         } elseif (User::hasTransactions($id)) {
             flash('Không thể xóa tài khoản này vì đã phát sinh dữ liệu giao dịch. Vui lòng chuyển sang trạng thái ngừng hoạt động.', 'error');
         } else {
+            $u = User::find($id);
             User::delete($id);
+            $this->removeAvatar($u['avatar_path'] ?? null);
             flash('Đã xóa tài khoản');
         }
         redirect('users/index');

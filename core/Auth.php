@@ -10,7 +10,10 @@ class Auth
     public static function login(array $u): void
     {
         session_regenerate_id(true);
-        $_SESSION['user'] = ['id' => (int) $u['id'], 'name' => $u['name'], 'username' => $u['username'], 'role' => $u['role']];
+        $_SESSION['user'] = [
+            'id' => (int) $u['id'], 'name' => $u['name'], 'username' => $u['username'], 'role' => $u['role'],
+            'avatar_path' => $u['avatar_path'] ?? null
+        ];
     }
 
     public static function logout(): void
