@@ -6,15 +6,41 @@ class Category
     {
         return Database::all('SELECT c.*, (SELECT COUNT(*) FROM products p WHERE p.category_id=c.id) AS product_count FROM categories c ORDER BY c.name');
     }
-    public static function find(int $id): ?array { return Database::one('SELECT * FROM categories WHERE id=?', [$id]); }
+
+    public static function search(string $q = ''): array
+    {
+        $sql = 'SELECT c.*, (SELECT COUNT(*) FROM products p WHERE p.category_id=c.id) AS product_count FROM categories c';
+        $params = [];
+        if ($q !== '') {
+            $sql .= ' WHERE c.name LIKE ? OR c.description LIKE ?';
+            $params = ["%$q%", "%$q%"];
+        }
+        return Database::all($sql . ' ORDER BY c.name', $params);
+    }
+
+    public static function find(int $id): ?array
+    {
+        return Database::one('SELECT * FROM categories WHERE id=?', [$id]);
+    }
+
+    public static function nameTaken(string $name, int $exceptId = 0): bool
+    {
+        return (bool) Database::value('SELECT COUNT(*) FROM categories WHERE LOWER(name)=LOWER(?) AND id<>?', [$name, $exceptId]);
+    }
+
     public static function save(int $id, string $name, string $desc): void
     {
         if ($id) Database::exec('UPDATE categories SET name=?, description=? WHERE id=?', [$name, $desc ?: null, $id]);
         else Database::insert('INSERT INTO categories (name,description) VALUES (?,?)', [$name, $desc ?: null]);
     }
+
     public static function productCount(int $id): int
     {
         return (int) Database::value('SELECT COUNT(*) FROM products WHERE category_id=?', [$id]);
     }
-    public static function delete(int $id): void { Database::exec('DELETE FROM categories WHERE id=?', [$id]); }
+
+    public static function delete(int $id): void
+    {
+        Database::exec('DELETE FROM categories WHERE id=?', [$id]);
+    }
 }
