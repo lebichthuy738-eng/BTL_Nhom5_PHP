@@ -41,6 +41,8 @@ $content = preg_replace_callback('~(<h2\b[^>]*>)(.*?)(</h2>)~isu', static functi
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title><?= e($title ?? 'Quản lý cửa hàng') ?> - Red Mart</title>
+<link rel="icon" type="image/svg+xml" href="<?= e(asset('images/redmart-favicon.svg')) ?>?v=1">
+<link rel="alternate icon" type="image/webp" href="<?= e(asset('images/redmart-logo.webp')) ?>?v=1">
 <link rel="stylesheet" href="<?= asset('css/style.css') ?>">
 <link rel="stylesheet" href="<?= asset('css/retail-theme.css') ?>">
 <link rel="stylesheet" href="<?= asset('css/motion.css') ?>">

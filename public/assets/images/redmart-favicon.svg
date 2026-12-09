@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-labelledby="title">
+  <title id="title">Red Mart</title>
+  <rect x="1" y="1" width="46" height="46" rx="12" fill="#ee4961"/>
+  <path d="M13 36V12h11.3c6 0 9.7 3.2 9.7 8.3 0 3.8-2.2 6.4-5.8 7.5L35 36h-8l-5.7-7.3h-1.6V36H13zm6.7-12.8h4.1c2.2 0 3.4-.9 3.4-2.7s-1.2-2.7-3.4-2.7h-4.1v5.4z" fill="#fff"/>
+</svg>
