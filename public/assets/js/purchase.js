@@ -1,46 +1,165 @@
-// MODULE C - Form nhập hàng: quét mã vạch -> tra sản phẩm (AJAX) -> thêm dòng nhập.
+// MODULE C - Form nhập hàng: quét mã vạch -> tra sản phẩm -> thêm/cập nhật dòng nhập.
 (function () {
-  var form = document.getElementById('purchaseForm'), body = document.querySelector('#lines tbody');
-  var scan = document.getElementById('scan'), cats = document.getElementById('newCats').innerHTML, n = 0;
-  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
+  'use strict';
+  var form = document.getElementById('purchaseForm');
+  if (!form) return;
 
-  function addRow(barcode, p) {
-    var i = n++, tr = document.createElement('tr');
-    var name = p
-      ? esc(p.name) + ' <small class="muted">(tồn ' + p.stock + ' ' + esc(p.unit) + ')</small><input type="hidden" name="items[' + i + '][product_id]" value="' + p.id + '">'
-      : '<span class="tag warn">Sản phẩm mới</span><input name="items[' + i + '][new_name]" placeholder="Tên sản phẩm *" required>' +
-        '<select name="items[' + i + '][new_category]"><option value="">Danh mục</option>' + cats + '</select><input name="items[' + i + '][new_unit]" placeholder="ĐVT" value="cái" size="5">';
+  var body = document.querySelector('#lines tbody');
+  var scan = document.getElementById('scan');
+  var empty = body.querySelector('.purchase-empty');
+  var cats = document.getElementById('newCats').innerHTML;
+  var scanStatus = document.getElementById('scanStatus');
+  var formStatus = document.getElementById('formStatus');
+  var saveButton = document.getElementById('savePurchase');
+  var rowIndex = 0;
+  var lookupBusy = false;
+  var submitting = false;
+  var dirty = false;
+
+  function esc(value) {
+    return String(value == null ? '' : value).replace(/[&<>"']/g, function (c) {
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+
+  function status(node, message, kind) {
+    node.textContent = message || '';
+    node.className = 'purchase-status' + (kind ? ' is-' + kind : '');
+    node.hidden = !message;
+  }
+
+  function rows() { return Array.prototype.slice.call(body.querySelectorAll('tr[data-row]')); }
+
+  function recalculate() {
+    var total = 0;
+    var valid = rows().length > 0;
+    rows().forEach(function (tr) {
+      var qty = parseFloat(tr.querySelector('.q').value);
+      var cost = parseFloat(tr.querySelector('.c').value);
+      if (!Number.isFinite(qty) || qty <= 0 || !Number.isFinite(cost) || cost < 0) valid = false;
+      total += (Number.isFinite(qty) ? qty : 0) * (Number.isFinite(cost) ? cost : 0);
+    });
+    document.getElementById('grand').textContent = Math.round(total).toLocaleString('vi-VN') + ' đ';
+    empty.hidden = rows().length > 0;
+    saveButton.disabled = !valid || submitting;
+  }
+
+  function addRow(barcode, product) {
+    var i = rowIndex++;
+    var tr = document.createElement('tr');
+    tr.dataset.row = '1';
+    tr.dataset.barcode = barcode;
+    if (product) tr.dataset.productId = String(product.id);
+
+    var productCell = product
+      ? esc(product.name) + ' <small class="muted">(tồn ' + esc(product.stock) + ' ' + esc(product.unit) + ')</small><input type="hidden" name="items[' + i + '][product_id]" value="' + esc(product.id) + '">'
+      : '<span class="tag warn">Sản phẩm mới</span><input class="new-product-name" name="items[' + i + '][new_name]" placeholder="Tên sản phẩm *" aria-label="Tên sản phẩm mới" required>' +
+        '<select name="items[' + i + '][new_category]" aria-label="Danh mục"><option value="">Danh mục</option>' + cats + '</select><input name="items[' + i + '][new_unit]" placeholder="ĐVT" aria-label="Đơn vị tính" value="cái">';
+
     tr.innerHTML =
-      '<td><input name="items[' + i + '][barcode]" value="' + esc(barcode) + '" readonly size="14"></td><td>' + name + '</td>' +
-      '<td><input class="q" type="number" step="any" min="0.01" name="items[' + i + '][qty]" value="1" required></td>' +
-      '<td><input class="c" type="number" step="any" min="0" name="items[' + i + '][cost]" value="' + (p ? p.cost_price : 0) + '" required></td>' +
-      '<td><input type="number" step="any" min="0" name="items[' + i + '][sell]" value="' + (p ? p.sell_price : 0) + '"></td>' +
-      '<td><input type="date" name="items[' + i + '][expiry]"></td><td><button type="button" class="link danger">✕</button></td>';
-    tr.querySelector('button').onclick = function () { tr.remove(); sum(); };
-    tr.addEventListener('input', sum);
-    body.appendChild(tr); sum();
-    tr.querySelector('.q').focus(); tr.querySelector('.q').select();
+      '<td class="barcode-cell"><input name="items[' + i + '][barcode]" value="' + esc(barcode) + '" readonly aria-label="Mã vạch"></td>' +
+      '<td class="product-cell">' + productCell + '</td>' +
+      '<td><input class="q" type="number" step="any" min="0.01" name="items[' + i + '][qty]" value="1" required aria-label="Số lượng nhập"></td>' +
+      '<td><input class="c" type="number" step="any" min="0" name="items[' + i + '][cost]" value="' + (product ? esc(product.cost_price) : '0') + '" required aria-label="Giá nhập"></td>' +
+      '<td><input type="number" step="any" min="0" name="items[' + i + '][sell]" value="' + (product ? esc(product.sell_price) : '0') + '" aria-label="Giá bán"></td>' +
+      '<td><input type="date" name="items[' + i + '][expiry]" aria-label="Hạn sử dụng"></td>' +
+      '<td><button type="button" class="purchase-remove" aria-label="Xóa sản phẩm">×</button></td>';
+
+    tr.querySelector('.purchase-remove').addEventListener('click', function () {
+      tr.remove(); dirty = true; recalculate();
+    });
+    tr.addEventListener('input', function (event) {
+      if (event.target !== scan) dirty = true;
+      recalculate();
+    });
+    tr.addEventListener('change', function () { dirty = true; recalculate(); });
+    body.appendChild(tr);
+    dirty = true;
+    recalculate();
+    var qtyInput = tr.querySelector('.q');
+    qtyInput.focus();
+    qtyInput.select();
   }
 
-  function sum() {
-    var t = 0;
-    body.querySelectorAll('tr').forEach(function (tr) { t += (parseFloat(tr.querySelector('.q').value) || 0) * (parseFloat(tr.querySelector('.c').value) || 0); });
-    document.getElementById('grand').textContent = Math.round(t).toLocaleString('vi-VN') + ' đ';
+  function addOrIncrement(code, product) {
+    var existing = rows().find(function (tr) {
+      return product && tr.dataset.productId === String(product.id) || tr.dataset.barcode === code;
+    });
+    if (existing) {
+      var qtyInput = existing.querySelector('.q');
+      qtyInput.value = (parseFloat(qtyInput.value) || 0) + 1;
+      dirty = true;
+      recalculate();
+      status(scanStatus, 'Sản phẩm đã có trong phiếu; đã tăng số lượng thêm 1.', 'success');
+      return;
+    }
+    addRow(code, product);
+    status(scanStatus, product
+      ? 'Đã thêm ' + product.name + ' vào phiếu.'
+      : 'Không tìm thấy mã vạch trong danh mục. Nếu nghiệp vụ cho phép tạo mới, hãy nhập tên sản phẩm trước khi lưu.', product ? 'success' : 'warning');
   }
 
-  scan.addEventListener('keydown', function (e) {
-    if (e.key !== 'Enter') return;
-    e.preventDefault();
-    var code = scan.value.trim(); if (!code) return;
-    fetch(form.dataset.lookup + '&barcode=' + encodeURIComponent(code)).then(function (r) { return r.json(); })
-      .then(function (d) { addRow(code, d.found ? d.product : null); scan.value = ''; });
+  function lookup(code) {
+    if (lookupBusy || !code) return;
+    lookupBusy = true;
+    scan.disabled = true;
+    status(scanStatus, 'Đang tra cứu mã vạch…', 'loading');
+    fetch(form.dataset.lookup + '&barcode=' + encodeURIComponent(code), {headers: {'Accept': 'application/json'}})
+      .then(function (response) {
+        if (!response.ok) throw new Error('Không thể tra cứu mã vạch (HTTP ' + response.status + ').');
+        return response.json();
+      })
+      .then(function (data) {
+        if (!data || typeof data.found !== 'boolean') throw new Error('Phản hồi tra cứu sản phẩm không hợp lệ.');
+        addOrIncrement(code, data.found ? data.product : null);
+        scan.value = '';
+      })
+      .catch(function (error) {
+        status(scanStatus, error.message || 'Không thể tra cứu sản phẩm. Vui lòng thử lại.', 'error');
+      })
+      .finally(function () {
+        lookupBusy = false;
+        scan.disabled = false;
+        scan.focus();
+      });
+  }
+
+  scan.addEventListener('keydown', function (event) {
+    if (event.key !== 'Enter' || event.isComposing) return;
+    event.preventDefault();
+    if (lookupBusy) return;
+    lookup(scan.value.trim());
   });
-})();
 
-// Đi từ trang Cảnh báo sang: tự tra và thêm sẵn sản phẩm cần nhập (data-prefill = mã vạch)
-(function () {
-  var f = document.getElementById('purchaseForm'), code = f && f.dataset.prefill;
-  if (!code) return;
-  document.getElementById('scan').value = code;
-  document.getElementById('scan').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+  form.addEventListener('change', function (event) {
+    if (event.target !== scan) dirty = true;
+  });
+  form.addEventListener('input', function (event) {
+    if (event.target !== scan) dirty = true;
+  });
+  form.addEventListener('submit', function (event) {
+    if (!rows().length) {
+      event.preventDefault();
+      status(formStatus, 'Phiếu nhập cần có ít nhất một sản phẩm hợp lệ.', 'error');
+      scan.focus();
+      return;
+    }
+    if (submitting) { event.preventDefault(); return; }
+    submitting = true;
+    saveButton.disabled = true;
+    saveButton.textContent = 'Đang lưu phiếu…';
+    status(formStatus, 'Đang lưu phiếu nhập và cập nhật tồn kho…', 'loading');
+  });
+  window.addEventListener('beforeunload', function (event) {
+    if (dirty && !submitting) { event.preventDefault(); event.returnValue = ''; }
+  });
+
+  recalculate();
+  var prefill = form.dataset.prefill;
+  if (prefill) {
+    scan.value = prefill;
+    lookup(prefill);
+  } else {
+    scan.focus();
+  }
 })();
