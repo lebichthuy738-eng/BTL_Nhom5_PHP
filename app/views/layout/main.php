@@ -31,6 +31,11 @@ $icons = [
 ];
 $alertCount = Alert::count();
 $f = flash();
+// Remove only a decorative emoji/symbol at the beginning of each main page heading.
+$content = preg_replace_callback('~(<h2\b[^>]*>)(.*?)(</h2>)~isu', static function ($match) {
+    $inner = preg_replace('~^\s*(?:[\p{So}\p{Sk}]\x{FE0F}?\s*)+~u', '', $match[2]);
+    return $match[1] . $inner . $match[3];
+}, $content);
 ?><!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -39,6 +44,10 @@ $f = flash();
 <link rel="stylesheet" href="<?= asset('css/style.css') ?>">
 <link rel="stylesheet" href="<?= asset('css/retail-theme.css') ?>">
 <link rel="stylesheet" href="<?= asset('css/motion.css') ?>">
+<style>
+.topbar{background-image:linear-gradient(90deg,rgba(255,255,255,.97) 0%,rgba(255,255,255,.92) 48%,rgba(255,255,255,.48) 100%),url("<?= e(asset('images/pngtree-a-well-stocked-supermarket-produce-aisle-with-variety-of-fruits-and-image_16926227.jpg')) ?>");background-size:cover;background-position:center 55%;}
+@media(max-width:600px){.topbar{background-position:center;background-image:linear-gradient(90deg,rgba(255,255,255,.96),rgba(255,255,255,.82)),url("<?= e(asset('images/pngtree-a-well-stocked-supermarket-produce-aisle-with-variety-of-fruits-and-image_16926227.jpg')) ?>")}}
+</style>
 </head>
 <body class="app-shell">
 <aside class="sidebar">
