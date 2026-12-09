@@ -58,7 +58,7 @@ $f = flash();
   <?php endforeach; ?>
   </nav>
   <div class="userbox">
-    <span class="user-avatar" aria-hidden="true"><?= e(mb_strtoupper(mb_substr($u['name'], 0, 1))) ?></span>
+    <img class="user-avatar" src="<?= e(asset('images/images.jpg')) ?>" alt="Ảnh đại diện" style="object-fit:cover">
     <div class="user-details"><strong><?= e($u['name']) ?></strong><small><?= $u['role'] === 'admin' ? 'Quản trị viên' : 'Nhân viên' ?></small></div>
     <a class="logout-link" href="<?= url('auth/logout') ?>">Đăng xuất</a>
   </div>
