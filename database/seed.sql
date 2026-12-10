@@ -5,7 +5,8 @@
 SET NAMES utf8mb4;
 
 CREATE TEMPORARY TABLE seed_categories (
-  name VARCHAR(100) PRIMARY KEY, description TEXT
+  name VARCHAR(100) PRIMARY KEY,
+  description TEXT
 );
 INSERT INTO seed_categories VALUES
 ('Đồ uống','Nước ngọt, nước suối, trà và cà phê'),
@@ -20,7 +21,11 @@ INSERT INTO seed_categories VALUES
 ('Văn phòng phẩm','Dụng cụ học tập và văn phòng cơ bản');
 
 CREATE TEMPORARY TABLE seed_suppliers (
-  name VARCHAR(200) PRIMARY KEY, contact_person VARCHAR(100), phone VARCHAR(20), email VARCHAR(100), address TEXT
+  name VARCHAR(200) PRIMARY KEY,
+  contact_person VARCHAR(100),
+  phone VARCHAR(20),
+  email VARCHAR(100),
+  address TEXT
 );
 INSERT INTO seed_suppliers VALUES
 ('Công ty TNHH Phân phối An Phát','Nguyễn Văn Hùng','0901234567','anphat@example.vn','Cầu Giấy, Hà Nội'),
@@ -35,10 +40,17 @@ INSERT INTO seed_suppliers VALUES
 -- catalog_no 1-14: thường được bán và nhập bổ sung; 15-18: tồn thấp;
 -- 19-20: lô gần hạn; 21-40: hàng tồn bình thường.
 CREATE TEMPORARY TABLE seed_catalog (
-  catalog_no INT PRIMARY KEY, barcode VARCHAR(50) NOT NULL UNIQUE, name VARCHAR(200) NOT NULL,
-  category_name VARCHAR(100) NOT NULL, supplier_name VARCHAR(200) NOT NULL,
-  unit VARCHAR(20) NOT NULL, cost DECIMAL(12,2) NOT NULL, price DECIMAL(12,2) NOT NULL,
-  min_stock DECIMAL(10,2) NOT NULL, opening_qty DECIMAL(10,2) NOT NULL, expiry_days INT NULL
+  catalog_no INT PRIMARY KEY,
+  barcode VARCHAR(50) NOT NULL UNIQUE,
+  name VARCHAR(200) NOT NULL,
+  category_name VARCHAR(100) NOT NULL,
+  supplier_name VARCHAR(200) NOT NULL,
+  unit VARCHAR(20) NOT NULL,
+  cost DECIMAL(12,2) NOT NULL,
+  price DECIMAL(12,2) NOT NULL,
+  min_stock DECIMAL(10,2) NOT NULL,
+  opening_qty DECIMAL(10,2) NOT NULL,
+  expiry_days INT NULL
 );
 INSERT INTO seed_catalog VALUES
 (1,'8937000000001','Nước suối tinh khiết 500ml','Đồ uống','Công ty TNHH Phân phối An Phát','chai',3000,5000,12,80,240),
@@ -114,7 +126,11 @@ FROM seed_catalog x JOIN categories c ON c.name=x.category_name JOIN suppliers s
 WHERE @seed_enabled=1 AND NOT EXISTS (SELECT 1 FROM products p WHERE p.barcode=x.barcode);
 
 CREATE TEMPORARY TABLE seed_purchase_headers (
-  seq INT PRIMARY KEY, order_code VARCHAR(20) UNIQUE, supplier_name VARCHAR(200), days_ago INT, note VARCHAR(255)
+  seq INT PRIMARY KEY,
+  order_code VARCHAR(20) UNIQUE,
+  supplier_name VARCHAR(200),
+  days_ago INT,
+  note VARCHAR(255)
 );
 INSERT INTO seed_purchase_headers VALUES
 (0,'PN900100','Công ty TNHH Phân phối An Phát',70,'SEED: Red Mart demo data - nhập hàng đầu kỳ'),
@@ -134,7 +150,11 @@ INSERT INTO seed_purchase_headers VALUES
 (14,'PN900114','Đại lý Bách hóa Thành Công',10,'SEED: Red Mart demo data - nhập bổ sung');
 
 CREATE TEMPORARY TABLE seed_purchase_lines (
-  order_code VARCHAR(20), barcode VARCHAR(50), quantity DECIMAL(10,2), cost_price DECIMAL(12,2), expiry_date DATE,
+  order_code VARCHAR(20),
+  barcode VARCHAR(50),
+  quantity DECIMAL(10,2),
+  cost_price DECIMAL(12,2),
+  expiry_date DATE,
   PRIMARY KEY(order_code,barcode)
 );
 INSERT INTO seed_purchase_lines
@@ -163,7 +183,11 @@ JOIN products p ON p.barcode=l.barcode JOIN seed_catalog c ON c.barcode=p.barcod
 WHERE @seed_enabled=1;
 
 CREATE TEMPORARY TABLE seed_sale_headers (
-  seq INT PRIMARY KEY, sale_code VARCHAR(20) UNIQUE, username VARCHAR(50), days_ago INT, payment_method ENUM('cash','transfer')
+  seq INT PRIMARY KEY,
+  sale_code VARCHAR(20) UNIQUE,
+  username VARCHAR(50),
+  days_ago INT,
+  payment_method ENUM('cash','transfer')
 );
 INSERT INTO seed_sale_headers VALUES
 (1,'HD900001','cashier',14,'cash'),(2,'HD900002','cashier2',14,'transfer'),(3,'HD900003','cashier3',13,'cash'),
@@ -178,7 +202,10 @@ INSERT INTO seed_sale_headers VALUES
 (28,'HD900028','cashier',1,'transfer'),(29,'HD900029','cashier2',0,'cash'),(30,'HD900030','cashier3',0,'transfer');
 
 CREATE TEMPORARY TABLE seed_sale_lines (
-  sale_code VARCHAR(20), barcode VARCHAR(50), quantity DECIMAL(10,2), PRIMARY KEY(sale_code,barcode)
+  sale_code VARCHAR(20),
+  barcode VARCHAR(50),
+  quantity DECIMAL(10,2),
+  PRIMARY KEY(sale_code,barcode)
 );
 INSERT INTO seed_sale_lines
 SELECT h.sale_code,c.barcode,1+MOD(h.seq+offsets.n,3)

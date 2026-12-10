@@ -2,7 +2,10 @@
 /** MODULE E - Báo cáo & thống kê (Admin). Xuất Excel (.xlsx bằng ZipArchive), dự phòng CSV UTF-8 BOM. */
 class ReportsController extends Controller
 {
-    public function __construct() { parent::__construct(); Auth::requireAdmin(); }
+    public function __construct() {
+        parent::__construct();
+        Auth::requireAdmin();
+    }
 
     private function range(): array
     {
@@ -26,20 +29,11 @@ class ReportsController extends Controller
     {
         [$from, $to] = $this->range();
         $type = get('type', 'sales');
-        if ($type === 'inventory') {
-            $rows = [['Mã vạch', 'Sản phẩm', 'ĐVT', 'Tồn kho', 'Giá vốn', 'Giá bán', 'Giá trị tồn (vốn)']];
-            foreach (Product::search('', 0, 'active') as $p) {
-                $rows[] = [$p['barcode'], $p['name'], $p['unit'], (float) $p['stock'], (float) $p['cost_price'], (float) $p['sell_price'], (float) $p['stock'] * (float) $p['cost_price']];
-            }
-            $name = 'ton-kho-' . date('Ymd');
-        } else {
-            $rows = [['Mã HĐ', 'Thời gian', 'Thu ngân', 'Thanh toán', 'Tổng tiền']];
-            foreach (Sale::history(null, $from, $to) as $s) {
-                $rows[] = [$s['sale_code'], $s['created_at'], $s['user_name'], $s['payment_method'] === 'cash' ? 'Tiền mặt' : 'VietQR', (float) $s['total']];
-            }
-            $name = "doanh-thu-$from-$to";
-        }
-        if (Xlsx::available() && get('format') !== 'csv') Xlsx::download($name, 'Báo cáo', $rows);
-        Xlsx::csv($name, $rows);
+        if ($type === 'inventory') ListExport::inventory(Product::listing(['status' => 'active'])->rows());
+        $period = "$from-$to";
+        if (!preg_match('/^\d{4}-\d{2}-\d{2}-\d{4}-\d{2}-\d{2}$/D', $period)) $period = date('Ymd');
+        if ($type === 'top') ListExport::top(Report::topProducts($from, $to), $period);
+        if ($type === 'day') ListExport::day(Report::byDay($from, $to), $period);
+        ListExport::sale(Sale::listing(null, $from, $to)->rows(), $period);
     }
 }

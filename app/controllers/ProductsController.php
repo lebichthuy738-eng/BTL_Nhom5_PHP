@@ -2,14 +2,43 @@
 /** MODULE B - Quản lý sản phẩm (Admin: CRUD, Staff: chỉ xem). */
 class ProductsController extends Controller
 {
+    private function filters(): array
+    {
+        return list_filters(['q', 'cat', 'status', 'supplier', 'stock', 'expiry', 'min_price', 'max_price']);
+    }
+
+    private function priceError(array $f): string
+    {
+        foreach (['min_price', 'max_price'] as $key) {
+            if ($f[$key] !== '' && !preg_match('/^\d{1,10}(?:\.\d{1,2})?$/D', $f[$key])) {
+                return 'Giá phải từ 0 đến 9.999.999.999,99 đồng và có tối đa hai chữ số thập phân.';
+            }
+        }
+        if ($f['min_price'] !== '' && $f['max_price'] !== '' && (float) $f['min_price'] > (float) $f['max_price']) {
+            return 'Giá tối thiểu phải nhỏ hơn hoặc bằng giá tối đa.';
+        }
+        return '';
+    }
+
     public function index(): void
     {
-        $edit = (Auth::isAdmin() && get('id') !== '') ? Product::find((int) get('id')) : null;
-        $items = Product::search(get('q'), (int) get('cat'), get('status'));
+        $filters = $this->filters();
+        $error = $this->priceError($filters);
+        $query = Product::listing($filters);
+        if ($error !== '') $query->where('1=0');
+        $page = $query->page();
         $this->render('products/index', [
-            'items' => $items, 'edit' => $edit,
-            'categories' => Category::all(), 'suppliers' => Supplier::all(true),
+            'filters' => $filters, 'error' => $error, 'page' => $page, 'items' => $page['rows'],
+            'edit' => Auth::isAdmin() && get('id') !== '' ? Product::find((int) get('id')) : null,
+            'categories' => Category::all(), 'suppliers' => Supplier::all(true), 'filterSuppliers' => Supplier::all(),
         ]);
+    }
+
+    public function export(): void
+    {
+        $filters = $this->filters();
+        if ($this->priceError($filters) !== '') redirect('products/index', $filters);
+        ListExport::product(Product::listing($filters)->rows());
     }
 
     public function save(): void

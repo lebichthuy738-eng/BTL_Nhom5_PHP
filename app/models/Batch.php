@@ -41,14 +41,13 @@ class Batch
     }
 
     /** Danh sách lô của 1 sản phẩm (cho trang chi tiết tồn kho). */
-    public static function forProduct(int $productId): array
+    public static function listing(int $productId): ListQuery
     {
-        return Database::all(
-            "SELECT i.id, i.purchase_id, i.quantity, i.remaining_qty, i.cost_price, i.expiry_date, o.order_code, o.created_at, o.status,
-                    DATEDIFF(i.expiry_date, CURDATE()) AS days_left
-             FROM purchase_items i JOIN purchase_orders o ON o.id=i.purchase_id
-             WHERE i.product_id=? AND o.status='completed'
-             ORDER BY (i.remaining_qty = 0) ASC, (i.expiry_date IS NULL) ASC, i.expiry_date ASC, i.id ASC", [$productId]);
+        $query = new ListQuery('i.*, o.order_code, o.created_at, DATEDIFF(i.expiry_date, CURDATE()) AS days_left',
+            'purchase_items i JOIN purchase_orders o ON o.id=i.purchase_id',
+            '(i.remaining_qty = 0), (i.expiry_date IS NULL), i.expiry_date, i.id');
+        $query->where("i.product_id=? AND o.status='completed'", $productId);
+        return $query;
     }
 
     /** Phần tồn không thuộc lô nào (phát sinh khi điều chỉnh tăng tồn bằng tay). */

@@ -7,18 +7,12 @@ class Supplier
         return Database::all('SELECT * FROM suppliers' . ($onlyActive ? ' WHERE active=1' : '') . ' ORDER BY name');
     }
 
-    public static function search(string $q = '', string $status = ''): array
+    public static function listing(string $q, string $status): ListQuery
     {
-        $sql = 'SELECT * FROM suppliers WHERE 1=1';
-        $params = [];
-        if ($q !== '') {
-            $sql .= ' AND (name LIKE ? OR contact_person LIKE ? OR phone LIKE ? OR email LIKE ?)';
-            $pattern = "%$q%";
-            $params = [$pattern, $pattern, $pattern, $pattern];
-        }
-        if ($status === 'active') $sql .= ' AND active=1';
-        if ($status === 'inactive') $sql .= ' AND active=0';
-        return Database::all($sql . ' ORDER BY name', $params);
+        $query = new ListQuery("*, IF(active=1,'Hoạt động','Ngừng hoạt động') AS status_name", 'suppliers', 'name, id');
+        if ($q !== '') $query->where('name LIKE ? OR contact_person LIKE ? OR phone LIKE ? OR email LIKE ?', "%$q%", "%$q%", "%$q%", "%$q%");
+        if ($status === 'active' || $status === 'inactive') $query->where('active=?', (int) ($status === 'active'));
+        return $query;
     }
 
     public static function find(int $id): ?array

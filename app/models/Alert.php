@@ -20,5 +20,7 @@ class Alert
              ORDER BY i.expiry_date, p.name", [$days]);
     }
 
-    public static function count(): int { return count(self::lowStock()) + count(self::expiring()); }
+    public static function count(): int {
+        return count(self::lowStock()) + count(self::expiring());
+    }
 }

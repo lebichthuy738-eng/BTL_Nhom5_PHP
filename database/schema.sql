@@ -142,11 +142,14 @@ INSERT INTO users (name,username,password,role,recovery_pin,security_question,se
 INSERT INTO customers (id,name) VALUES (1,'Khách lẻ');
 
 INSERT INTO categories (name,description) VALUES
-('Đồ uống','Nước ngọt, nước suối, bia'),('Mì & Thực phẩm khô','Mì gói, gạo, miến'),
-('Gia vị','Muối, đường, nước mắm'),('Đồ dùng gia đình','Bột giặt, nước rửa chén');
+('Đồ uống','Nước ngọt, nước suối, bia'),
+('Mì & Thực phẩm khô','Mì gói, gạo, miến'),
+('Gia vị','Muối, đường, nước mắm'),
+('Đồ dùng gia đình','Bột giặt, nước rửa chén');
 
 INSERT INTO suppliers (name,contact_person,phone) VALUES
-('Công ty Phân phối An Phát','Anh Hùng','0901234567'),('Đại lý Minh Tâm','Chị Lan','0912345678');
+('Công ty Phân phối An Phát','Anh Hùng','0901234567'),
+('Đại lý Minh Tâm','Chị Lan','0912345678');
 
 INSERT INTO products (category_id,supplier_id,barcode,name,unit,cost_price,sell_price,stock,min_stock,expiry_date) VALUES
 (1,1,'8934588012044','Nước ngọt Coca-Cola lon 330ml','lon',7000,10000,48,10,DATE_ADD(CURDATE(),INTERVAL 200 DAY)),

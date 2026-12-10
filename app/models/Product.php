@@ -2,19 +2,39 @@
 /** MODULE B - Sản phẩm. Dùng chung cho POS (tìm theo barcode) và Nhập hàng. */
 class Product
 {
-    public static function search(string $q = '', int $cat = 0, string $status = ''): array
+    public static function listing(array $f): ListQuery
     {
-        $sql = 'SELECT p.*, c.name AS category_name, s.name AS supplier_name
-                FROM products p LEFT JOIN categories c ON c.id=p.category_id LEFT JOIN suppliers s ON s.id=p.supplier_id WHERE 1=1';
-        $p = [];
-        if ($q !== '') { $sql .= ' AND (p.name LIKE ? OR p.barcode LIKE ?)'; $p[] = "%$q%"; $p[] = "%$q%"; }
-        if ($cat) { $sql .= ' AND p.category_id=?'; $p[] = $cat; }
-        if ($status === 'active') $sql .= ' AND p.active=1';
-        if ($status === 'hidden') $sql .= ' AND p.active=0';
-        return Database::all($sql . ' ORDER BY p.name', $p);
+        $query = new ListQuery("p.*, c.name AS category_name, s.name AS supplier_name, IF(p.active=1,'Bán','Ẩn') AS status_name, p.stock*p.cost_price AS cost_value",
+            'products p LEFT JOIN categories c ON c.id=p.category_id LEFT JOIN suppliers s ON s.id=p.supplier_id', 'p.name, p.id');
+        if (($f['q'] ?? '') !== '') {
+            $like = '%' . $f['q'] . '%';
+            $query->where('p.name LIKE ? OR p.barcode LIKE ?', $like, $like);
+        }
+        foreach (['cat' => 'p.category_id', 'supplier' => 'p.supplier_id'] as $key => $column) {
+            if (!empty($f[$key])) $query->where($column . '=?', (int) $f[$key]);
+        }
+        if (($f['status'] ?? '') === 'active') $query->where('p.active=1');
+        if (($f['status'] ?? '') === 'hidden') $query->where('p.active=0');
+        $stock = ['available' => 'p.stock > p.min_stock', 'low' => 'p.stock > 0 AND p.stock <= p.min_stock', 'empty' => 'p.stock <= 0'];
+        if (isset($stock[$f['stock'] ?? ''])) $query->where($stock[$f['stock']]);
+        $expiry = $f['expiry'] ?? '';
+        if (in_array($expiry, ['valid', 'soon', 'expired', 'none'], true)) {
+            $query->where('p.stock > 0');
+            if ($expiry === 'none') $query->where('p.expiry_date IS NULL');
+            if ($expiry === 'expired') $query->where('p.expiry_date < CURDATE()');
+            if ($expiry === 'soon' || $expiry === 'valid') {
+                $days = (int) Setting::get('expiry_warning_days', 30);
+                $query->where($expiry === 'soon' ? 'DATEDIFF(p.expiry_date,CURDATE()) BETWEEN 0 AND ?' : 'DATEDIFF(p.expiry_date,CURDATE()) > ?', $days);
+            }
+        }
+        if (($f['min_price'] ?? '') !== '') $query->where('p.sell_price >= ?', $f['min_price']);
+        if (($f['max_price'] ?? '') !== '') $query->where('p.sell_price <= ?', $f['max_price']);
+        return $query;
     }
 
-    public static function find(int $id): ?array { return Database::one('SELECT * FROM products WHERE id=?', [$id]); }
+    public static function find(int $id): ?array {
+        return Database::one('SELECT * FROM products WHERE id=?', [$id]);
+    }
 
     public static function findByBarcode(string $code): ?array
     {

@@ -16,7 +16,8 @@ class Sale
         $pdo = Database::pdo();
         $pdo->beginTransaction();
         try {
-            $lines = []; $subtotal = 0;
+            $lines = [];
+            $subtotal = 0;
             foreach ($cart as $c) {
                 $qty = (float) $c['qty'];
                 if ($qty <= 0) throw new DomainException('Số lượng không hợp lệ');
@@ -64,12 +65,14 @@ class Sale
     }
 
     /** Lịch sử đơn; nhân viên (cashier) chỉ thấy đơn của chính mình. */
-    public static function history(?int $userId, string $from, string $to, string $q = ''): array
+    public static function listing(?int $userId, string $from, string $to, string $q = '', string $method = ''): ListQuery
     {
-        $sql = 'SELECT s.*, u.name AS user_name FROM sales s LEFT JOIN users u ON u.id=s.user_id WHERE DATE(s.created_at) BETWEEN ? AND ?';
-        $p = [$from, $to];
-        if ($userId) { $sql .= ' AND s.user_id=?'; $p[] = $userId; }
-        if ($q !== '') { $sql .= ' AND s.sale_code LIKE ?'; $p[] = "%$q%"; }
-        return Database::all($sql . ' ORDER BY s.id DESC LIMIT 500', $p);
+        $query = new ListQuery("s.*, u.name AS user_name, IF(s.payment_method='cash','Tiền mặt','VietQR') AS method_name", 'sales s LEFT JOIN users u ON u.id=s.user_id', 's.id DESC');
+        $query->where('s.created_at >= ? AND s.created_at < DATE_ADD(?, INTERVAL 1 DAY)', $from, $to);
+        if ($userId !== null) $query->where('s.user_id=?', $userId);
+        if ($q !== '') $query->where('s.sale_code LIKE ?', "%$q%");
+        if (in_array($method, ['cash', 'transfer'], true)) $query->where('s.payment_method=?', $method);
+        return $query;
     }
+
 }

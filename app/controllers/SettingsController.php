@@ -8,7 +8,10 @@ class SettingsController extends Controller
         '970423' => 'TPBank', '970403' => 'Sacombank', '970441' => 'VIB', '970437' => 'HDBank',
     ];
 
-    public function __construct() { parent::__construct(); Auth::requireAdmin(); }
+    public function __construct() {
+        parent::__construct();
+        Auth::requireAdmin();
+    }
 
     public function index(): void
     {
@@ -24,7 +27,8 @@ class SettingsController extends Controller
             flash('Ngưỡng cảnh báo tồn kho và hạn sử dụng không được nhỏ hơn 0', 'error');
             redirect('settings/index');
         }
-        $bin = post('bank_bin'); $acc = post('bank_account');
+        $bin = post('bank_bin');
+        $acc = post('bank_account');
         if ($acc !== '' && (!isset(self::BANKS[$bin]) || !preg_match('/^\d{6,19}$/', $acc))) {
             flash('Không thể xác thực tài khoản ngân hàng: kiểm tra lại ngân hàng và số tài khoản (6-19 chữ số)', 'error');
             redirect('settings/index');

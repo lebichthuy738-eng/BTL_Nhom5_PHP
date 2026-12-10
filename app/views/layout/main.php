@@ -36,49 +36,70 @@ $content = preg_replace_callback('~(<h2\b[^>]*>)(.*?)(</h2>)~isu', static functi
     $inner = preg_replace('~^\s*(?:[\p{So}\p{Sk}]\x{FE0F}?\s*)+~u', '', $match[2]);
     return $match[1] . $inner . $match[3];
 }, $content);
-?><!DOCTYPE html>
+?>
+<!DOCTYPE html>
 <html lang="vi">
-<head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title><?= e($title ?? 'Quản lý cửa hàng') ?> - Red Mart</title>
-<link rel="icon" type="image/svg+xml" href="<?= e(asset('images/redmart-favicon.svg')) ?>?v=1">
-<link rel="alternate icon" type="image/webp" href="<?= e(asset('images/redmart-logo.webp')) ?>?v=1">
-<link rel="stylesheet" href="<?= asset('css/style.css') ?>">
-<link rel="stylesheet" href="<?= asset('css/retail-theme.css') ?>">
-<link rel="stylesheet" href="<?= asset('css/motion.css') ?>">
-<style>
-.topbar{background-image:linear-gradient(90deg,rgba(255,255,255,.97) 0%,rgba(255,255,255,.92) 48%,rgba(255,255,255,.48) 100%),url("<?= e(asset('images/pngtree-a-well-stocked-supermarket-produce-aisle-with-variety-of-fruits-and-image_16926227.jpg')) ?>");background-size:cover;background-position:center 55%;}
-@media(max-width:600px){.topbar{background-position:center;background-image:linear-gradient(90deg,rgba(255,255,255,.96),rgba(255,255,255,.82)),url("<?= e(asset('images/pngtree-a-well-stocked-supermarket-produce-aisle-with-variety-of-fruits-and-image_16926227.jpg')) ?>")}}
-</style>
-</head>
-<body class="app-shell">
-<aside class="sidebar">
-  <a class="brand" href="<?= url('dashboard/index') ?>" aria-label="Red Mart - Trang tổng quan">
-    <img class="brand-logo" src="<?= asset('images/redmart-logo.webp') ?>" alt="Red Mart">
-  </a>
-  <div class="nav-caption">KHÔNG GIAN LÀM VIỆC</div>
-  <nav aria-label="Điều hướng chính">
-  <?php foreach ($nav as [$route, $icon, $label, $adminOnly]):
-      if ($adminOnly && !Auth::isAdmin()) continue;
-      $active = explode('/', $cur)[0] === explode('/', $route)[0] ? 'active' : ''; ?>
-    <a class="<?= $active ?>" href="<?= url($route) ?>">
-      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><?= $icons[$icon] ?></svg>
-      <span><?= e($label) ?></span>
-      <?php if ($route === 'alerts/index' && $alertCount > 0): ?><b class="badge"><?= $alertCount ?></b><?php endif; ?>
-    </a>
-  <?php endforeach; ?>
-  </nav>
-  <div class="userbox">
-    <img class="user-avatar" src="<?= e(asset('images/images.jpg')) ?>" alt="Ảnh đại diện" style="object-fit:cover">
-    <div class="user-details"><strong><?= e($u['name']) ?></strong><small><?= $u['role'] === 'admin' ? 'Quản trị viên' : 'Nhân viên' ?></small></div>
-    <a class="logout-link" href="<?= url('auth/logout') ?>">Đăng xuất</a>
-  </div>
-</aside>
-<main class="content">
-  <header class="topbar"><div><span class="topbar-kicker">RED MART · HỆ THỐNG QUẢN LÝ SIÊU THỊ</span><h1><?= e($title ?? 'Tổng quan') ?></h1></div><div class="topbar-user"><?= e($u['name']) ?></div></header>
-  <?php if ($f): ?><div class="alert <?= e($f['type']) ?>" role="status"><?= e($f['msg']) ?></div><?php endif; ?>
-  <?= $content ?>
-</main>
-<script src="<?= asset('js/app.js') ?>"></script>
-</body>
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title><?= e($title ?? 'Quản lý cửa hàng') ?> - Red Mart</title>
+    <link rel="icon" type="image/svg+xml" href="<?= e(asset('images/redmart-favicon.svg')) ?>?v=1">
+    <link rel="alternate icon" type="image/webp" href="<?= e(asset('images/redmart-logo.webp')) ?>?v=1">
+    <link rel="stylesheet" href="<?= asset('css/style.css') ?>">
+    <link rel="stylesheet" href="<?= asset('css/retail-theme.css') ?>">
+    <link rel="stylesheet" href="<?= asset('css/motion.css') ?>">
+    <style>
+      .topbar {
+        background-image:linear-gradient(90deg,rgba(255,255,255,.97) 0%,rgba(255,255,255,.92) 48%,rgba(255,255,255,.48) 100%),url("<?= e(asset('images/pngtree-a-well-stocked-supermarket-produce-aisle-with-variety-of-fruits-and-image_16926227.jpg')) ?>");
+        background-size:cover;
+        background-position:center 55%;
+      }
+      @media(max-width:600px) {
+        .topbar {
+          background-position:center;
+          background-image:linear-gradient(90deg,rgba(255,255,255,.96),rgba(255,255,255,.82)),url("<?= e(asset('images/pngtree-a-well-stocked-supermarket-produce-aisle-with-variety-of-fruits-and-image_16926227.jpg')) ?>")
+        }
+      }
+    </style>
+  </head>
+  <body class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="<?= url('dashboard/index') ?>" aria-label="Red Mart - Trang tổng quan">
+        <img class="brand-logo" src="<?= asset('images/redmart-logo.webp') ?>" alt="Red Mart">
+      </a>
+      <div class="nav-caption">KHÔNG GIAN LÀM VIỆC</div>
+      <nav aria-label="Điều hướng chính">
+        <?php foreach ($nav as [$route, $icon, $label, $adminOnly]):
+          if ($adminOnly && !Auth::isAdmin()) continue;
+          $active = explode('/', $cur)[0] === explode('/', $route)[0] ? 'active' : ''; ?>
+          <a class="<?= $active ?>" href="<?= url($route) ?>">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><?= $icons[$icon] ?></svg>
+            <span><?= e($label) ?></span>
+            <?php if ($route === 'alerts/index' && $alertCount > 0): ?>
+              <b class="badge"><?= $alertCount ?></b>
+            <?php endif; ?>
+          </a>
+        <?php endforeach; ?>
+      </nav>
+      <div class="userbox">
+        <img class="user-avatar" src="<?= e(asset('images/images.jpg')) ?>" alt="Ảnh đại diện" style="object-fit:cover">
+        <div class="user-details"><strong><?= e($u['name']) ?></strong><small><?= $u['role'] === 'admin' ? 'Quản trị viên' : 'Nhân viên' ?></small></div>
+        <a class="logout-link" href="<?= url('auth/logout') ?>">Đăng xuất</a>
+      </div>
+    </aside>
+    <main class="content">
+      <header class="topbar">
+        <div>
+          <span class="topbar-kicker">RED MART · HỆ THỐNG QUẢN LÝ SIÊU THỊ</span>
+          <h1><?= e($title ?? 'Tổng quan') ?></h1>
+        </div>
+        <div class="topbar-user"><?= e($u['name']) ?></div>
+      </header>
+      <?php if ($f): ?>
+        <div class="alert <?= e($f['type']) ?>" role="status"><?= e($f['msg']) ?></div>
+      <?php endif; ?>
+      <?= $content ?>
+    </main>
+    <script src="<?= asset('js/app.js') ?>"></script>
+  </body>
 </html>

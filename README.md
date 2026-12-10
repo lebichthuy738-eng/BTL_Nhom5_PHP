@@ -15,4 +15,4 @@
 
 Script chỉ thêm dữ liệu, không xóa/truncate bảng và không cập nhật bản ghi hiện có. Nó dùng mã vạch/mã giao dịch riêng cùng dấu nhận diện để tránh chạy trùng; nếu mã demo đã bị một dữ liệu khác sử dụng, phần thêm dữ liệu sẽ bị bỏ qua. Dữ liệu demo có tình huống tồn thấp và lô sắp hết hạn để thử cảnh báo. Báo cáo dùng ngày tương đối so với ngày chạy script.
 
-Để xuất XLSX, cần bật extension `zip` của PHP; hệ thống có thể xuất CSV UTF-8 nếu extension này không có.
+Hệ thống xuất XLSX bằng ZipArchive hoặc PharData có sẵn trong PHP. Khi cả hai đều thiếu, hệ thống xuất CSV UTF-8.

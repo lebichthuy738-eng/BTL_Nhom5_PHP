@@ -19,7 +19,10 @@ class StockMovement
             $delta = $type === 'out' ? -abs($qty) : ($type === 'in' ? abs($qty) : $qty);
             $after = $before + $delta;
             $clamped = false;
-            if ($after < 0) { $after = 0; $clamped = true; }   // không cho tồn kho âm
+            if ($after < 0) {
+                $after = 0;
+                $clamped = true;
+            }   // không cho tồn kho âm
             Database::exec('UPDATE products SET stock=? WHERE id=?', [$after, $productId]);
             // Giảm tồn (bán, điều chỉnh âm) -> trừ các lô theo FEFO. Nơi gọi tự xử lý lô riêng thì truyền $autoBatch = false.
             if ($autoBatch && $after < $before) Batch::deduct($productId, $before - $after);
@@ -35,16 +38,17 @@ class StockMovement
         }
     }
 
-    public static function history(int $productId = 0, int $limit = 100): array
+    public static function listing(int $productId = 0): ListQuery
     {
-        $sql = 'SELECT m.*, p.name AS product_name, p.unit, u.name AS user_name
-                FROM stock_movements m JOIN products p ON p.id=m.product_id LEFT JOIN users u ON u.id=m.user_id';
-        $p = [];
-        if ($productId) { $sql .= ' WHERE m.product_id=?'; $p[] = $productId; }
-        return Database::all($sql . ' ORDER BY m.id DESC LIMIT ' . (int) $limit, $p);
+        $query = new ListQuery("m.*, p.name AS product_name, p.unit, u.name AS user_name, CASE m.type WHEN 'in' THEN 'Nhập' WHEN 'out' THEN 'Xuất' ELSE 'Điều chỉnh' END AS type_name",
+            'stock_movements m JOIN products p ON p.id=m.product_id LEFT JOIN users u ON u.id=m.user_id', 'm.id DESC');
+        if ($productId) $query->where('m.product_id=?', $productId);
+        return $query;
     }
 
-    public static function find(int $id): ?array { return Database::one('SELECT * FROM stock_movements WHERE id=?', [$id]); }
+    public static function find(int $id): ?array {
+        return Database::one('SELECT * FROM stock_movements WHERE id=?', [$id]);
+    }
 
     /** Tổng nhập / xuất / điều chỉnh của 1 sản phẩm (cho trang chi tiết tồn kho). */
     public static function summary(int $productId): array

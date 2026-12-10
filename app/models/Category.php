@@ -7,15 +7,11 @@ class Category
         return Database::all('SELECT c.*, (SELECT COUNT(*) FROM products p WHERE p.category_id=c.id) AS product_count FROM categories c ORDER BY c.name');
     }
 
-    public static function search(string $q = ''): array
+    public static function listing(string $q): ListQuery
     {
-        $sql = 'SELECT c.*, (SELECT COUNT(*) FROM products p WHERE p.category_id=c.id) AS product_count FROM categories c';
-        $params = [];
-        if ($q !== '') {
-            $sql .= ' WHERE c.name LIKE ? OR c.description LIKE ?';
-            $params = ["%$q%", "%$q%"];
-        }
-        return Database::all($sql . ' ORDER BY c.name', $params);
+        $query = new ListQuery('c.*, (SELECT COUNT(*) FROM products p WHERE p.category_id=c.id) AS product_count', 'categories c', 'c.name, c.id');
+        if ($q !== '') $query->where('c.name LIKE ? OR c.description LIKE ?', "%$q%", "%$q%");
+        return $query;
     }
 
     public static function find(int $id): ?array

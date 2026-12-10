@@ -28,7 +28,9 @@
     node.hidden = !message;
   }
 
-  function rows() { return Array.prototype.slice.call(body.querySelectorAll('tr[data-row]')); }
+  function rows() {
+    return Array.prototype.slice.call(body.querySelectorAll('tr[data-row]'));
+  }
 
   function recalculate() {
     var total = 0;
@@ -66,13 +68,18 @@
       '<td><button type="button" class="purchase-remove" aria-label="Xóa sản phẩm">×</button></td>';
 
     tr.querySelector('.purchase-remove').addEventListener('click', function () {
-      tr.remove(); dirty = true; recalculate();
+      tr.remove();
+      dirty = true;
+      recalculate();
     });
     tr.addEventListener('input', function (event) {
       if (event.target !== scan) dirty = true;
       recalculate();
     });
-    tr.addEventListener('change', function () { dirty = true; recalculate(); });
+    tr.addEventListener('change', function () {
+      dirty = true;
+      recalculate();
+    });
     body.appendChild(tr);
     dirty = true;
     recalculate();
@@ -144,14 +151,20 @@
       scan.focus();
       return;
     }
-    if (submitting) { event.preventDefault(); return; }
+    if (submitting) {
+      event.preventDefault();
+      return;
+    }
     submitting = true;
     saveButton.disabled = true;
     saveButton.textContent = 'Đang lưu phiếu…';
     status(formStatus, 'Đang lưu phiếu nhập và cập nhật tồn kho…', 'loading');
   });
   window.addEventListener('beforeunload', function (event) {
-    if (dirty && !submitting) { event.preventDefault(); event.returnValue = ''; }
+    if (dirty && !submitting) {
+      event.preventDefault();
+      event.returnValue = '';
+    }
   });
 
   recalculate();

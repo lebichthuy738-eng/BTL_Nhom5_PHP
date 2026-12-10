@@ -2,12 +2,30 @@
 /** MODULE D - Lịch sử đơn hàng và hóa đơn in K80. */
 class SalesController extends Controller
 {
+    private function filters(): array
+    {
+        $filters = list_filters(['from', 'to', 'q', 'method']);
+        $filters['from'] = $filters['from'] ?: date('Y-m-01');
+        $filters['to'] = $filters['to'] ?: date('Y-m-d');
+        return $filters;
+    }
+
+    private function listing(array $f): ListQuery
+    {
+        return Sale::listing(Auth::isAdmin() ? null : Auth::id(), $f['from'], $f['to'], $f['q'], $f['method']);
+    }
+
     public function history(): void
     {
-        $from = get('from') ?: date('Y-m-01');
-        $to = get('to') ?: date('Y-m-d');
-        $sales = Sale::history(Auth::isAdmin() ? null : Auth::id(), $from, $to, get('q'));
-        $this->render('sales/history', compact('sales', 'from', 'to'));
+        $filters = $this->filters();
+        $page = $this->listing($filters)->page('', ', COALESCE(SUM(s.total),0) AS amount');
+        $this->render('sales/history', ['filters' => $filters, 'sales' => $page['rows'], 'page' => $page,
+            'from' => $filters['from'], 'to' => $filters['to']]);
+    }
+
+    public function export(): void
+    {
+        ListExport::sale($this->listing($this->filters())->rows());
     }
 
     public function detail(): void

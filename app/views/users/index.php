@@ -1,6 +1,37 @@
-<?php $title = 'Quản lý tài khoản'; $isEdit = !empty($edit); ?>
+<?php
+  $title = 'Quản lý tài khoản';
+  $isEdit = !empty($edit);
+?>
 <style>
-.account-name{display:flex;align-items:center;gap:9px}.account-avatar{width:40px;height:40px;border-radius:50%;object-fit:cover;flex:0 0 40px;border:2px solid #fff1f3}.avatar-preview{display:flex;align-items:center;gap:12px}.avatar-preview img{width:76px;height:76px;border-radius:50%;object-fit:cover;border:2px solid #fff1f3}.avatar-preview span{color:#6f6d69;font-size:13px}
+  .account-name {
+    display:flex;
+    align-items:center;
+    gap:9px
+  }
+  .account-avatar {
+    width:40px;
+    height:40px;
+    border-radius:50%;
+    object-fit:cover;
+    flex:0 0 40px;
+    border:2px solid #fff1f3
+  }
+  .avatar-preview {
+    display:flex;
+    align-items:center;
+    gap:12px
+  }
+  .avatar-preview img {
+    width:76px;
+    height:76px;
+    border-radius:50%;
+    object-fit:cover;
+    border:2px solid #fff1f3
+  }
+  .avatar-preview span {
+    color:#6f6d69;
+    font-size:13px
+  }
 </style>
 <h2>👥 Quản lý tài khoản nhân viên</h2>
 <div class="grid2">
@@ -21,23 +52,53 @@
       <label>Câu hỏi bảo mật *<input name="question" required value="<?= e($edit['security_question'] ?? '') ?>"></label>
       <label>Câu trả lời bảo mật <?= $isEdit ? '(để trống nếu không đổi)' : '*' ?><input name="answer" <?= $isEdit ? '' : 'required' ?>></label>
       <label>Mã PIN 6 số <?= $isEdit ? '(để trống nếu không đổi)' : '*' ?><input name="pin" inputmode="numeric" maxlength="6" pattern="\d{6}" <?= $isEdit ? '' : 'required' ?>></label>
-      <div class="row"><button class="btn primary">Lưu</button><?php if ($isEdit): ?><a class="btn" href="<?= url('users/index') ?>">Hủy</a><?php endif; ?></div>
+      <div class="row">
+        <button class="btn primary">Lưu</button>
+        <?php if ($isEdit): ?>
+          <a class="btn" href="<?= url('users/index') ?>">Hủy</a>
+        <?php endif; ?>
+      </div>
     </form>
   </div>
   <div class="card">
     <h3>Danh sách tài khoản</h3>
-    <div class="scroll"><table class="table"><thead><tr><th>Họ tên</th><th>Đăng nhập</th><th>Quyền</th><th>Hoạt động</th><th></th></tr></thead><tbody>
-    <?php foreach ($users as $x): ?>
-      <tr>
-        <td><div class="account-name"><img class="account-avatar" src="<?= !empty($x['avatar_path']) ? e(base_url() . '/' . $x['avatar_path']) : e(asset('images/images.jpg')) ?>" alt="Ảnh đại diện của <?= e($x['name']) ?>"><span><?= e($x['name']) ?></span></div></td>
-        <td><?= e($x['username']) ?></td>
-        <td><?= $x['role'] === 'admin' ? 'Admin' : 'Nhân viên' ?></td>
-        <td><form method="post" action="<?= url('users/toggle') ?>"><?= csrf_field() ?><input type="hidden" name="id" value="<?= $x['id'] ?>"><input type="checkbox" <?= $x['active'] ? 'checked' : '' ?> onchange="this.form.submit()" <?= $x['id'] == Auth::id() ? 'disabled' : '' ?>></form></td>
-        <td class="actions"><a href="<?= url('users/index', ['id' => $x['id']]) ?>">Sửa</a>
-          <?php if ($x['role'] !== 'admin'): ?><form method="post" action="<?= url('users/delete') ?>" data-confirm="Xóa tài khoản này?"><?= csrf_field() ?><input type="hidden" name="id" value="<?= $x['id'] ?>"><button class="link danger">Xóa</button></form><?php endif; ?>
-        </td>
-      </tr>
-    <?php endforeach; ?>
-    </tbody></table></div>
+    <div class="scroll">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Họ tên</th>
+            <th>Đăng nhập</th>
+            <th>Quyền</th>
+            <th>Hoạt động</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <?php foreach ($users as $x): ?>
+            <tr>
+              <td>
+                <div class="account-name"><img class="account-avatar" src="<?= !empty($x['avatar_path']) ? e(base_url() . '/' . $x['avatar_path']) : e(asset('images/images.jpg')) ?>" alt="Ảnh đại diện của <?= e($x['name']) ?>"><span><?= e($x['name']) ?></span></div>
+              </td>
+              <td><?= e($x['username']) ?></td>
+              <td><?= $x['role'] === 'admin' ? 'Admin' : 'Nhân viên' ?></td>
+              <td>
+                <form method="post" action="<?= url('users/toggle') ?>">
+                  <?= csrf_field() ?><input type="hidden" name="id" value="<?= $x['id'] ?>">
+                  <input type="checkbox" <?= $x['active'] ? 'checked' : '' ?> onchange="this.form.submit()" <?= $x['id'] == Auth::id() ? 'disabled' : '' ?>>
+                </form>
+              </td>
+              <td class="actions">
+                <a href="<?= url('users/index', ['id' => $x['id']]) ?>">Sửa</a>
+                <?php if ($x['role'] !== 'admin'): ?>
+                  <form method="post" action="<?= url('users/delete') ?>" data-confirm="Xóa tài khoản này?">
+                    <?= csrf_field() ?><input type="hidden" name="id" value="<?= $x['id'] ?>"><button class="link danger">Xóa</button>
+                  </form>
+                <?php endif; ?>
+              </td>
+            </tr>
+          <?php endforeach; ?>
+        </tbody>
+      </table>
+    </div>
   </div>
 </div>

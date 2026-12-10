@@ -3,23 +3,50 @@
 class StockController extends Controller
 {
     /** DANH SÁCH tồn kho + lịch sử gần đây */
+    private function filters(): array
+    {
+        return list_filters(['q', 'stock', 'expiry']);
+    }
+
     public function index(): void
     {
+        $filters = $this->filters();
+        $page = Product::listing($filters + ['status' => 'active'])->page();
+        $moves = StockMovement::listing()->page('history_');
         $this->render('stock/index', [
-            'products' => Product::search(get('q'), 0, 'active'),
-            'history'  => StockMovement::history(0, 30),
+            'page' => $page, 'products' => $page['rows'], 'filters' => $filters,
+            'choices' => Auth::isAdmin() ? Product::sellable() : [],
+            'moves' => $moves, 'history' => $moves['rows'],
         ]);
     }
 
-    /** XEM CHI TIẾT tồn kho của 1 sản phẩm */
     public function detail(): void
     {
         $p = Product::find((int) get('id'));
-        if (!$p) { flash('Không tìm thấy sản phẩm', 'error'); redirect('stock/index'); }
+        if (!$p) {
+            flash('Không tìm thấy sản phẩm', 'error');
+            redirect('stock/index');
+        }
+        $id = (int) $p['id'];
+        $moves = StockMovement::listing($id)->page('history_');
+        $lots = Batch::listing($id)->page('lot_');
         $this->render('stock/detail', [
-            'p' => $p, 'sum' => StockMovement::summary((int) $p['id']), 'history' => StockMovement::history((int) $p['id'], 200),
-            'batches' => Batch::forProduct((int) $p['id']), 'unbatched' => Batch::unbatched((int) $p['id']),
+            'p' => $p, 'sum' => StockMovement::summary($id), 'history' => $moves['rows'], 'moves' => $moves,
+            'batches' => $lots['rows'], 'lots' => $lots, 'unbatched' => Batch::unbatched($id),
         ]);
+    }
+
+    public function export(): void
+    {
+        $type = get('type');
+        $id = (int) get('id');
+        if (get('id') !== '' && ($id < 1 || !Product::find($id))) {
+            http_response_code(404);
+            exit('Không tìm thấy sản phẩm');
+        }
+        if ($type === 'history') ListExport::movement(StockMovement::listing($id)->rows());
+        if ($type === 'lots' && $id) ListExport::batch(Batch::listing($id)->rows());
+        ListExport::inventory(Product::listing($this->filters() + ['status' => 'active'])->rows());
     }
 
     /** THÊM biến động: điều chỉnh tồn kho thủ công (có lý do) */

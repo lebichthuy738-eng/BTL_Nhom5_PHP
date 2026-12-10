@@ -13,11 +13,15 @@ require ROOT . '/core/helpers.php';
 $pdo = Database::pdo();
 
 $hasCol = (bool) Database::value("SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='purchase_items' AND COLUMN_NAME='remaining_qty'");
-if ($hasCol) { echo "Đã có cột remaining_qty, không cần chuyển đổi.\n"; exit; }
+if ($hasCol) {
+    echo "Đã có cột remaining_qty, không cần chuyển đổi.\n";
+    exit;
+}
 
 $pdo->exec('ALTER TABLE purchase_items ADD COLUMN remaining_qty DECIMAL(10,2) NOT NULL DEFAULT 0.00 AFTER expiry_date');
 $pdo->beginTransaction();
-$opening = null; $n = 0;
+$opening = null;
+$n = 0;
 foreach (Database::all('SELECT id, stock, cost_price, expiry_date, supplier_id FROM products') as $p) {
     $left = (float) $p['stock'];
     $lots = Database::all("SELECT i.id, i.quantity FROM purchase_items i JOIN purchase_orders o ON o.id=i.purchase_id
@@ -27,7 +31,8 @@ foreach (Database::all('SELECT id, stock, cost_price, expiry_date, supplier_id F
         Database::exec('UPDATE purchase_items SET remaining_qty=? WHERE id=?', [$take, $lot['id']]);
         $left -= $take;
     }
-    if ($left > 0.0001) {   // tồn chưa thuộc lô nào -> lô tồn đầu kỳ
+    if ($left > 0.0001) {
+        // tồn chưa thuộc lô nào -> lô tồn đầu kỳ
         if (!$opening) {
             $opening = Database::insert('INSERT INTO purchase_orders (order_code,total,note) VALUES (?,0,?)',
                 [next_code('PN', 'purchase_orders', 'order_code'), 'Tồn đầu kỳ (chuyển đổi sang quản lý theo lô)']);

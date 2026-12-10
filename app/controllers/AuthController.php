@@ -37,7 +37,10 @@ class AuthController extends Controller
     /** Khôi phục mật khẩu: bước 1 nhập tên đăng nhập -> bước 2 trả lời câu hỏi bảo mật + PIN + mật khẩu mới. */
     public function recover(): void
     {
-        $step = 1; $error = ''; $question = ''; $username = '';
+        $step = 1;
+        $error = '';
+        $question = '';
+        $username = '';
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             csrf_check();
             $username = post('username');
@@ -46,10 +49,12 @@ class AuthController extends Controller
                 if (!$u || !$u['security_question']) {
                     $error = 'Tài khoản không tồn tại hoặc chưa thiết lập khôi phục';
                 } else {
-                    $step = 2; $question = $u['security_question'];
+                    $step = 2;
+                    $question = $u['security_question'];
                 }
             } else {
-                $step = 2; $question = $u['security_question'] ?? '';
+                $step = 2;
+                $question = $u['security_question'] ?? '';
                 $_SESSION['rec_try'] = ($_SESSION['rec_try'] ?? 0) + 1;
                 $new = post('new_password');
                 if ($_SESSION['rec_try'] > 5) {

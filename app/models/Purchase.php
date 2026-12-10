@@ -2,16 +2,16 @@
 /** MODULE C - Phiếu nhập hàng. */
 class Purchase
 {
-    public static function list(string $from = '', string $to = '', int $supplierId = 0, string $status = '', int $limit = 200): array
+    public static function listing(array $f): ListQuery
     {
-        $sql = 'SELECT o.*, s.name AS supplier_name, u.name AS user_name FROM purchase_orders o
-            LEFT JOIN suppliers s ON s.id=o.supplier_id LEFT JOIN users u ON u.id=o.user_id WHERE 1=1';
-        $p = [];
-        if ($from !== '') { $sql .= ' AND DATE(o.created_at) >= ?'; $p[] = $from; }
-        if ($to !== '') { $sql .= ' AND DATE(o.created_at) <= ?'; $p[] = $to; }
-        if ($supplierId) { $sql .= ' AND o.supplier_id=?'; $p[] = $supplierId; }
-        if (in_array($status, ['completed', 'cancelled'], true)) { $sql .= ' AND o.status=?'; $p[] = $status; }
-        return Database::all($sql . ' ORDER BY o.id DESC LIMIT ' . (int) $limit, $p);
+        $query = new ListQuery("o.*, s.name AS supplier_name, u.name AS user_name, IF(o.status='completed','Hoàn thành','Đã hủy') AS status_name",
+            'purchase_orders o LEFT JOIN suppliers s ON s.id=o.supplier_id LEFT JOIN users u ON u.id=o.user_id', 'o.id DESC');
+        if ($f['q'] !== '') $query->where('o.order_code LIKE ?', '%' . $f['q'] . '%');
+        if ($f['from'] !== '') $query->where('o.created_at >= ?', $f['from']);
+        if ($f['to'] !== '') $query->where('o.created_at < DATE_ADD(?, INTERVAL 1 DAY)', $f['to']);
+        if ($f['supplier'] !== '') $query->where('o.supplier_id=?', (int) $f['supplier']);
+        if (in_array($f['status'], ['completed', 'cancelled'], true)) $query->where('o.status=?', $f['status']);
+        return $query;
     }
 
     public static function find(int $id): ?array
@@ -48,7 +48,8 @@ class Purchase
                 $old = Database::one('SELECT stock, cost_price FROM products WHERE id=? FOR UPDATE', [$l['product_id']]);
                 StockMovement::apply($l['product_id'], 'in', $l['qty'], 'purchase', $oid, "Nhập hàng $code");
 
-                if ($updateCost) {   // giá vốn bình quân gia quyền
+                if ($updateCost) {
+                    // giá vốn bình quân gia quyền
                     $oldQty = (float) $old['stock'];
                     $avg = ($oldQty * (float) $old['cost_price'] + $l['qty'] * $l['cost']) / max($oldQty + $l['qty'], 0.0001);
                     Database::exec('UPDATE products SET cost_price=? WHERE id=?', [round($avg, 2), $l['product_id']]);
@@ -81,7 +82,10 @@ class Purchase
             $total = 0;
             foreach (self::items($id) as $it) {
                 $l = $lines[$it['id']] ?? null;
-                if (!$l) { $total += (float) $it['total']; continue; }
+                if (!$l) {
+                    $total += (float) $it['total'];
+                    continue;
+                }
                 $delta = $l['qty'] - (float) $it['quantity'];
                 if ($delta != 0.0) {
                     $rem = (float) $it['remaining_qty'];   // phần của LÔ này chưa bán
@@ -120,7 +124,8 @@ class Purchase
             if ($o['status'] === 'cancelled') throw new DomainException('Phiếu này đã được hủy trước đó');
 
             $items = self::items($id);
-            foreach ($items as $it) {   // chỉ hủy được khi mọi lô trong phiếu chưa bị bán / xuất
+            foreach ($items as $it) {
+                // chỉ hủy được khi mọi lô trong phiếu chưa bị bán / xuất
                 if (round((float) $it['remaining_qty'], 2) < round((float) $it['quantity'], 2)) {
                     throw new DomainException("Không thể hủy: lô \"{$it['name']}\" đã bán/xuất một phần (còn " . qty($it['remaining_qty']) . '/' . qty($it['quantity']) . ')');
                 }
