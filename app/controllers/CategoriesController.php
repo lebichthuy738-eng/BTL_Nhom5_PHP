@@ -5,7 +5,7 @@ class CategoriesController extends Controller
     public function index(): void
     {
         $edit = (Auth::isAdmin() && get('id') !== '') ? Category::find((int) get('id')) : null;
-        $this->render('categories/index', ['items' => Category::all(), 'edit' => $edit]);
+        $this->render('categories/index', ['items' => Category::search(get('q')), 'edit' => $edit]);
     }
 
     public function save(): void
@@ -30,5 +30,17 @@ class CategoriesController extends Controller
             flash('Đã xóa danh mục');
         }
         redirect('categories/index');
+    }
+
+    /** Export danh mục hiện có, áp dụng cùng từ khóa như trang danh sách. */
+    public function export(): void
+    {
+        $rows = [['Tên danh mục', 'Mô tả', 'Số sản phẩm']];
+        foreach (Category::search(get('q')) as $category) {
+            $rows[] = [$category['name'], $category['description'], (int) $category['product_count']];
+        }
+        $filename = 'danh_sach_danh_muc';
+        if (Xlsx::available() && get('format') !== 'csv') Xlsx::download($filename, 'Danh mục', $rows);
+        Xlsx::csv($filename, $rows);
     }
 }

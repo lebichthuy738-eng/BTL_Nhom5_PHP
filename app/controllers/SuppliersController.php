@@ -5,7 +5,7 @@ class SuppliersController extends Controller
     public function index(): void
     {
         $edit = (Auth::isAdmin() && get('id') !== '') ? Supplier::find((int) get('id')) : null;
-        $this->render('suppliers/index', ['items' => Supplier::all(), 'edit' => $edit]);
+        $this->render('suppliers/index', ['items' => Supplier::search(get('q'), get('status')), 'edit' => $edit]);
     }
 
     public function save(): void
@@ -35,5 +35,20 @@ class SuppliersController extends Controller
             flash('Đã xóa nhà cung cấp');
         }
         redirect('suppliers/index');
+    }
+
+    /** Export nhà cung cấp hiện có, áp dụng cùng từ khóa và trạng thái như trang danh sách. */
+    public function export(): void
+    {
+        $rows = [['Tên nhà cung cấp', 'Người liên hệ', 'Đi��n thoại', 'Email', 'Địa chỉ', 'Ghi chú', 'Trạng thái']];
+        foreach (Supplier::search(get('q'), get('status')) as $supplier) {
+            $rows[] = [
+                $supplier['name'], $supplier['contact_person'], $supplier['phone'], $supplier['email'],
+                $supplier['address'], $supplier['notes'], $supplier['active'] ? 'Hoạt động' : 'Ngừng hoạt động',
+            ];
+        }
+        $filename = 'danh_sach_nha_cung_cap';
+        if (Xlsx::available() && get('format') !== 'csv') Xlsx::download($filename, 'Nhà cung cấp', $rows);
+        Xlsx::csv($filename, $rows);
     }
 }
