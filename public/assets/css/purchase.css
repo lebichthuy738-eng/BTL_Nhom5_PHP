@@ -2,7 +2,7 @@
 /* Modern Retail styling scoped to the purchase creation page. */
 .purchase-page-head { margin-bottom: 16px; }
 .purchase-form { padding: clamp(18px, 3vw, 30px); }
-.purchase-meta { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; margin: 0 0 26px; padding-bottom: 24px; border-bottom: 1px solid var(--line); }
+.purchase-form .purchase-meta { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; margin: 0 0 26px; padding-bottom: 24px; border-bottom: 1px solid var(--line); }
 .purchase-meta label { min-width: 0; gap: 8px; color: #404b5a; font-size: 14px; }
 .required-mark { color: var(--danger); }
 .purchase-meta input, .purchase-meta select { min-height: 48px; padding: 11px 14px; border-color: #dedfe3; border-radius: 10px; }
@@ -49,7 +49,7 @@
 .purchase-submit-row .btn { min-width: 150px; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 @media (max-width: 700px) {
-  .purchase-meta { grid-template-columns: 1fr; gap: 14px; }
+  .purchase-form .purchase-meta { grid-template-columns: 1fr; gap: 14px; }
   .purchase-footer { align-items: flex-start; flex-direction: column; }
   .purchase-total { justify-content: space-between; width: 100%; }
   .purchase-submit-row { align-items: stretch; flex-direction: column; }
