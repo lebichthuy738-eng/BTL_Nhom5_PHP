@@ -338,6 +338,102 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .filters input, .filters select {
   min-height: 42px;
 }
+.list-pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px 24px;
+  margin-top: 18px;
+  padding: 16px 0 2px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 13px;
+}
+.list-pager-meta,
+.list-pager-size,
+.list-pager-pages {
+  display: flex;
+  align-items: center;
+}
+.list-pager-meta {
+  flex-wrap: wrap;
+  gap: 10px 22px;
+}
+.list-pager-count strong {
+  color: var(--ink);
+  font-weight: 700;
+}
+.list-pager-size {
+  gap: 8px;
+  white-space: nowrap;
+}
+.list-pager-size select {
+  min-width: 64px;
+  width: auto;
+  min-height: 36px;
+  padding: 5px 26px 5px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+}
+.list-pager-pages {
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.list-pager-number,
+.list-pager-arrow,
+.list-pager-ellipsis {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 36px;
+  height: 36px;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: var(--ink);
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+}
+.list-pager-arrow {
+  gap: 5px;
+  padding: 0 10px;
+}
+.list-pager-number:hover,
+.list-pager-arrow:hover {
+  border-color: #f8b7c1;
+  background: var(--brand-light);
+  color: var(--pri2);
+  text-decoration: none;
+}
+.list-pager-number.is-current {
+  background: var(--pri);
+  color: #fff;
+}
+.list-pager-arrow.is-disabled {
+  color: #aaa6a1;
+}
+.list-pager-ellipsis {
+  color: var(--muted);
+}
+.list-pager a:focus-visible,
+.list-pager select:focus-visible {
+  outline: 2px solid var(--pri);
+  outline-offset: 2px;
+}
+@media (max-width: 600px) {
+  .list-pager {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .list-pager-pages {
+    width: 100%;
+  }
+}
 .pos {
   grid-template-columns: minmax(0, 1fr) minmax(380px, 460px);
   gap: 20px;
