@@ -1,10 +1,13 @@
+/* Polished supplier, category and product list pages. */
 /* Modern Retail styling scoped to the purchase creation page. */
 .purchase-page-head { margin-bottom: 16px; }
-.purchase-form { padding: clamp(16px, 2.5vw, 26px); }
-.purchase-meta { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin: 0 0 22px; padding-bottom: 22px; border-bottom: 1px solid var(--line); }
-.purchase-meta label { min-width: 0; }
+.purchase-form { padding: clamp(18px, 3vw, 30px); }
+.purchase-meta { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; margin: 0 0 26px; padding-bottom: 24px; border-bottom: 1px solid var(--line); }
+.purchase-meta label { min-width: 0; gap: 8px; color: #404b5a; font-size: 14px; }
 .required-mark { color: var(--danger); }
-.purchase-scan { margin-bottom: 20px; }
+.purchase-meta input, .purchase-meta select { min-height: 48px; padding: 11px 14px; border-color: #dedfe3; border-radius: 10px; }
+.purchase-meta input:focus, .purchase-meta select:focus { outline: 3px solid rgba(15,118,110,.12); border-color: var(--pri); }
+.purchase-scan { margin-bottom: 22px; }
 .purchase-scan h3, .purchase-lines h3 { margin: 0 0 12px; }
 .purchase-form .scanbox { position: relative; display: block; }
 .purchase-form .scanbox > span { position: absolute; z-index: 1; left: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 20px; }
@@ -34,7 +37,7 @@
 .purchase-table .purchase-empty[hidden] { display: none; }
 .purchase-table tbody tr[data-row] { transition: background-color .12s ease; }
 .purchase-table tbody tr[data-row]:hover { background: #fff9f9; }
-.purchase-remove { display: inline-grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 8px; background: transparent; color: var(--danger); cursor: pointer; font-size: 22px; }
+.purchase-remove { display: inline-grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 8px; background: transparent; color: var(--danger); cursor: pointer; font-size: 20px; }
 .purchase-remove:hover { background: #fff0f0; }
 .purchase-footer { display: flex; justify-content: space-between; align-items: center; gap: 18px; margin-top: 20px; }
 .purchase-cost-check { flex-direction: row; align-items: center; gap: 8px; }
@@ -46,7 +49,7 @@
 .purchase-submit-row .btn { min-width: 150px; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 @media (max-width: 700px) {
-  .purchase-meta { grid-template-columns: 1fr; gap: 12px; }
+  .purchase-meta { grid-template-columns: 1fr; gap: 14px; }
   .purchase-footer { align-items: flex-start; flex-direction: column; }
   .purchase-total { justify-content: space-between; width: 100%; }
   .purchase-submit-row { align-items: stretch; flex-direction: column; }
