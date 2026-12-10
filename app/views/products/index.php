@@ -1,29 +1,40 @@
 <?php $title = 'Sản phẩm'; $isAdmin = Auth::isAdmin(); $isEdit = !empty($edit); ?>
-<link rel="stylesheet" href="<?= asset('css/module.css') ?>">
-<div class="module-page">
-  <header class="module-heading"><div><p class="eyebrow">QUẢN LÝ HÀNG HÓA</p><h2>Sản phẩm</h2><p class="module-subtitle">Tra cứu sản phẩm, giá bán, tồn kho và tình trạng kinh doanh.</p></div><?php if ($isAdmin): ?><a class="btn primary" href="#product-form">＋ Thêm sản phẩm</a><?php endif; ?></header>
-  <?php if ($isAdmin): ?>
-  <details class="card module-form" id="product-form" <?= $isEdit ? 'open' : '' ?>><summary><?= $isEdit ? 'Sửa thông tin sản phẩm' : 'Thêm sản phẩm mới' ?></summary>
-    <form method="post" action="<?= url('products/save') ?>" class="form module-form-grid product-form-grid"><?= csrf_field() ?>
-      <input type="hidden" name="id" value="<?= $isEdit ? (int) $edit['id'] : 0 ?>">
-      <label>Mã vạch<input name="barcode" id="barcode" placeholder="Quét hoặc nhập mã vạch" value="<?= e($edit['barcode'] ?? '') ?>"></label><label>Tên sản phẩm <span class="required-mark">*</span><input name="name" required placeholder="Tên sản phẩm" value="<?= e($edit['name'] ?? '') ?>"></label>
-      <label>Danh mục<select name="category_id"><option value="">-- Chọn danh mục --</option><?php foreach ($categories as $c): ?><option value="<?= $c['id'] ?>" <?= ($edit['category_id'] ?? 0) == $c['id'] ? 'selected' : '' ?>><?= e($c['name']) ?></option><?php endforeach; ?></select></label><label>Nhà cung cấp<select name="supplier_id"><option value="">-- Chọn nhà cung cấp --</option><?php foreach ($suppliers as $s): ?><option value="<?= $s['id'] ?>" <?= ($edit['supplier_id'] ?? 0) == $s['id'] ? 'selected' : '' ?>><?= e($s['name']) ?></option><?php endforeach; ?></select></label>
-      <label>Đơn vị tính<input name="unit" placeholder="cái" value="<?= e($edit['unit'] ?? 'cái') ?>"></label><label>Giá vốn<input type="number" step="any" min="0" name="cost_price" value="<?= e($edit['cost_price'] ?? 0) ?>"></label><label>Giá bán <span class="required-mark">*</span><input type="number" step="any" min="0" name="sell_price" required value="<?= e($edit['sell_price'] ?? 0) ?>"></label>
-      <?php if (!$isEdit): ?><label>Tồn kho ban đầu<input type="number" step="any" min="0" name="stock" value="0"></label><?php else: ?><label>Tồn kho hiện tại<input value="<?= qty($edit['stock']) ?> (đổi tại mục Tồn kho)" disabled></label><?php endif; ?>
-      <label>Tồn tối thiểu<input type="number" step="any" min="0" name="min_stock" value="<?= e($edit['min_stock'] ?? Setting::get('low_stock_threshold', '5')) ?>"></label><?php if (!$isEdit): ?><label>Hạn sử dụng lô tồn đầu kỳ<input type="date" name="expiry_date"></label><?php else: ?><label>HSD gần nhất<input value="<?= e(date_vn($edit['expiry_date'])) ?: '—' ?> (sửa tại Tồn kho › Chi tiết)" disabled></label><?php endif; ?>
-      <label>Trạng thái<select name="active"><option value="1" <?= ($edit['active'] ?? 1) ? 'selected' : '' ?>>Hoạt động</option><option value="0" <?= isset($edit['active']) && !$edit['active'] ? 'selected' : '' ?>>Đang ẩn</option></select></label>
-      <div class="row module-form-actions"><button class="btn primary">Lưu sản phẩm</button><?php if ($isEdit): ?><a class="btn" href="<?= url('products/index') ?>">Hủy</a><?php endif; ?></div>
-    </form>
-  </details><?php endif; ?>
-  <section class="card module-list"><div class="list-heading"><div><h3>Danh sách sản phẩm</h3><span class="muted"><?= count($items) ?> sản phẩm phù hợp</span></div><div class="export-actions">
-    <a class="btn" href="<?= url('products/export', ['q' => get('q'), 'cat' => get('cat'), 'status' => get('status')]) ?>">↓ Xuất Excel</a><a class="btn btn-subtle" href="<?= url('products/export', ['q' => get('q'), 'cat' => get('cat'), 'status' => get('status'), 'format' => 'csv']) ?>">CSV</a>
-  </div></div>
-    <form class="module-filters" method="get"><input type="hidden" name="r" value="products/index"><label class="search-field"><span aria-hidden="true">⌕</span><input name="q" placeholder="Tìm tên hoặc mã vạch..." value="<?= e(get('q')) ?>"></label>
-      <select name="cat"><option value="">Tất cả danh mục</option><?php foreach ($categories as $c): ?><option value="<?= $c['id'] ?>" <?= get('cat') == $c['id'] ? 'selected' : '' ?>><?= e($c['name']) ?></option><?php endforeach; ?></select><select name="status"><option value="">Mọi trạng thái</option><option value="active" <?= get('status') === 'active' ? 'selected' : '' ?>>Đang bán</option><option value="hidden" <?= get('status') === 'hidden' ? 'selected' : '' ?>>Đang ẩn</option></select><button class="btn">Lọc</button><?php if (get('q') !== '' || get('cat') !== '' || get('status') !== ''): ?><a class="btn btn-subtle" href="<?= url('products/index') ?>">Xóa lọc</a><?php endif; ?></form>
-    <div class="scroll module-table-wrap"><table class="table module-table product-table"><thead><tr><th>Mã vạch</th><th>Sản phẩm</th><th>Danh mục</th><th>ĐVT</th><th class="r">Giá vốn</th><th class="r">Giá bán</th><th class="r">Tồn</th><th>HSD gần nhất</th><th>Trạng thái</th><?php if ($isAdmin): ?><th class="actions-heading">Thao tác</th><?php endif; ?></tr></thead><tbody>
-      <?php foreach ($items as $p): ?><tr class="<?= $p['active'] ? '' : 'muted-row' ?>"><td class="code-cell"><?= e($p['barcode'] ?: '—') ?></td><td><strong><?= e($p['name']) ?></strong><small class="table-secondary"><?= e($p['supplier_name'] ?: 'Chưa gán nhà cung cấp') ?></small></td><td><?= e($p['category_name'] ?: '—') ?></td><td><?= e($p['unit']) ?></td><td class="r"><?= money($p['cost_price']) ?></td><td class="r"><strong><?= money($p['sell_price']) ?></strong></td><td class="r <?= $p['stock'] <= $p['min_stock'] ? 'danger' : '' ?>"><?= qty($p['stock']) ?></td><td><?= date_vn($p['expiry_date']) ?: '—' ?></td><td><span class="tag <?= $p['active'] ? 'ok' : 'off' ?>"><?= $p['active'] ? 'Đang bán' : 'Đang ẩn' ?></span></td>
-        <?php if ($isAdmin): ?><td class="actions"><a class="btn sm" href="<?= url('products/index', ['id' => $p['id']]) ?>">Sửa</a><form method="post" action="<?= url('products/toggle') ?>"><?= csrf_field() ?><input type="hidden" name="id" value="<?= $p['id'] ?>"><button class="btn sm <?= $p['active'] ? 'danger-btn' : '' ?>"><?= $p['active'] ? 'Ẩn' : 'Hiện' ?></button></form></td><?php endif; ?></tr>
-      <?php endforeach; if (!$items): ?><tr><td colspan="<?= $isAdmin ? 10 : 9 ?>" class="empty-state">Không tìm thấy sản phẩm phù hợp.</td></tr><?php endif; ?>
-    </tbody></table></div>
-  </section>
+<h2>📦 Sản phẩm</h2>
+<?php if ($isAdmin): ?>
+<details class="card" <?= $isEdit ? 'open' : '' ?>><summary><b><?= $isEdit ? 'Sửa sản phẩm' : '＋ Thêm sản phẩm mới' ?></b></summary>
+  <form method="post" action="<?= url('products/save') ?>" class="form cols"><?= csrf_field() ?>
+    <input type="hidden" name="id" value="<?= $isEdit ? (int) $edit['id'] : 0 ?>">
+    <label>Mã vạch<input name="barcode" id="barcode" autofocus value="<?= e($edit['barcode'] ?? '') ?>" placeholder="Quét hoặc nhập mã vạch"></label>
+    <label>Tên sản phẩm *<input name="name" required value="<?= e($edit['name'] ?? '') ?>"></label>
+    <label>Danh mục<select name="category_id"><option value="">-- Chọn --</option>
+      <?php foreach ($categories as $c): ?><option value="<?= $c['id'] ?>" <?= ($edit['category_id'] ?? 0) == $c['id'] ? 'selected' : '' ?>><?= e($c['name']) ?></option><?php endforeach; ?></select></label>
+    <label>Nhà cung cấp<select name="supplier_id"><option value="">-- Chọn --</option>
+      <?php foreach ($suppliers as $s): ?><option value="<?= $s['id'] ?>" <?= ($edit['supplier_id'] ?? 0) == $s['id'] ? 'selected' : '' ?>><?= e($s['name']) ?></option><?php endforeach; ?></select></label>
+    <label>Đơn vị tính<input name="unit" value="<?= e($edit['unit'] ?? 'cái') ?>"></label>
+    <label>Giá vốn<input type="number" step="any" min="0" name="cost_price" value="<?= e($edit['cost_price'] ?? 0) ?>"></label>
+    <label>Giá bán *<input type="number" step="any" min="0" name="sell_price" required value="<?= e($edit['sell_price'] ?? 0) ?>"></label>
+    <?php if (!$isEdit): ?><label>Tồn kho ban đầu<input type="number" step="any" min="0" name="stock" value="0"></label>
+    <?php else: ?><label>Tồn kho hiện tại<input value="<?= qty($edit['stock']) ?> (đổi tại mục Tồn kho)" disabled></label><?php endif; ?>
+    <label>Tồn tối thiểu<input type="number" step="any" min="0" name="min_stock" value="<?= e($edit['min_stock'] ?? Setting::get('low_stock_threshold', '5')) ?>"></label>
+    <?php if (!$isEdit): ?><label>Hạn sử dụng của lô tồn đầu kỳ<input type="date" name="expiry_date"></label>
+    <?php else: ?><label>HSD gần nhất (theo lô)<input value="<?= e(date_vn($edit['expiry_date'])) ?: '—' ?> (sửa tại Tồn kho › Chi tiết)" disabled></label><?php endif; ?>
+    <label>Trạng thái<select name="active"><option value="1" <?= ($edit['active'] ?? 1) ? 'selected' : '' ?>>Hoạt động</option><option value="0" <?= isset($edit['active']) && !$edit['active'] ? 'selected' : '' ?>>Ẩn</option></select></label>
+    <div class="row full"><button class="btn primary">Lưu sản phẩm</button><?php if ($isEdit): ?><a class="btn" href="<?= url('products/index') ?>">Hủy</a><?php endif; ?></div>
+  </form></details>
+<?php endif; ?>
+<div class="card">
+  <form class="filters" method="get"><input type="hidden" name="r" value="products/index">
+    <input name="q" placeholder="Tìm tên hoặc mã vạch…" value="<?= e(get('q')) ?>">
+    <select name="cat"><option value="">Tất cả danh mục</option><?php foreach ($categories as $c): ?><option value="<?= $c['id'] ?>" <?= get('cat') == $c['id'] ? 'selected' : '' ?>><?= e($c['name']) ?></option><?php endforeach; ?></select>
+    <select name="status"><option value="">Mọi trạng thái</option><option value="active" <?= get('status') === 'active' ? 'selected' : '' ?>>Đang bán</option><option value="hidden" <?= get('status') === 'hidden' ? 'selected' : '' ?>>Đã ẩn</option></select>
+    <button class="btn">Lọc</button></form>
+  <div class="scroll"><table class="table"><thead><tr><th>Mã vạch</th><th>Tên</th><th>Danh mục</th><th>ĐVT</th><th class="r">Giá vốn</th><th class="r">Giá bán</th><th class="r">Tồn</th><th>HSD</th><th>TT</th><?= $isAdmin ? '<th></th>' : '' ?></tr></thead><tbody>
+  <?php foreach ($items as $p): ?><tr class="<?= $p['active'] ? '' : 'muted-row' ?>">
+    <td><?= e($p['barcode']) ?></td><td><?= e($p['name']) ?></td><td><?= e($p['category_name']) ?></td><td><?= e($p['unit']) ?></td>
+    <td class="r"><?= money($p['cost_price']) ?></td><td class="r"><?= money($p['sell_price']) ?></td>
+    <td class="r <?= $p['stock'] <= $p['min_stock'] ? 'danger' : '' ?>"><?= qty($p['stock']) ?></td><td><?= date_vn($p['expiry_date']) ?></td>
+    <td><span class="tag <?= $p['active'] ? 'ok' : 'off' ?>"><?= $p['active'] ? 'Bán' : 'Ẩn' ?></span></td>
+    <?php if ($isAdmin): ?><td class="actions"><a href="<?= url('products/index', ['id' => $p['id']]) ?>">Sửa</a>
+      <form method="post" action="<?= url('products/toggle') ?>"><?= csrf_field() ?><input type="hidden" name="id" value="<?= $p['id'] ?>"><button class="link"><?= $p['active'] ? 'Ẩn' : 'Hiện' ?></button></form></td><?php endif; ?>
+  </tr><?php endforeach; ?></tbody></table></div>
 </div>

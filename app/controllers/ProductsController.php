@@ -19,7 +19,7 @@ class ProductsController extends Controller
         $id = (int) post('id');
         $d = [
             'category_id' => (int) post('category_id'), 'supplier_id' => (int) post('supplier_id'),
-            'barcode' => trim(post('barcode')), 'name' => trim(post('name')), 'unit' => trim(post('unit', 'cái')) ?: 'cái',
+            'barcode' => post('barcode'), 'name' => post('name'), 'unit' => post('unit', 'cái') ?: 'cái',
             'cost_price' => (float) post('cost_price'), 'sell_price' => (float) post('sell_price'),
             'stock' => (float) post('stock'), 'min_stock' => post('min_stock') === '' ? (float) Setting::get('low_stock_threshold', '5') : (float) post('min_stock'),
             'expiry_date' => post('expiry_date'), 'active' => post('active', '1') === '1' ? 1 : 0,
@@ -49,19 +49,6 @@ class ProductsController extends Controller
             flash($p['active'] ? 'Đã ẩn sản phẩm khỏi giao diện bán hàng' : 'Đã hiển thị lại sản phẩm');
         }
         redirect('products/index');
-    }
-
-    /** Xuất danh sách sản phẩm theo bộ lọc đang chọn. */
-    public function export(): void
-    {
-        $rows = [['Mã vạch', 'Tên sản phẩm', 'Danh mục', 'Nhà cung cấp', 'Đơn vị', 'Giá vốn', 'Giá bán', 'Tồn kho', 'Tồn tối thiểu', 'Hạn sử dụng', 'Trạng thái']];
-        foreach (Product::search(get('q'), (int) get('cat'), get('status')) as $p) {
-            $rows[] = [$p['barcode'], $p['name'], $p['category_name'], $p['supplier_name'], $p['unit'],
-                (float) $p['cost_price'], (float) $p['sell_price'], (float) $p['stock'], (float) $p['min_stock'], $p['expiry_date'], $p['active'] ? 'Đang bán' : 'Đang ẩn'];
-        }
-        $name = 'san-pham-' . date('Ymd');
-        if (Xlsx::available() && get('format') !== 'csv') Xlsx::download($name, 'Sản phẩm', $rows);
-        Xlsx::csv($name, $rows);
     }
 
     /** AJAX: tìm sản phẩm theo mã vạch (dùng cho form nhập hàng và POS). */
