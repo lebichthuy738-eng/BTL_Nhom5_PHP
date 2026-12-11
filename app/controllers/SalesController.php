@@ -4,13 +4,19 @@ class SalesController extends Controller
 {
     private function filters(): array
     {
-        $filters = list_filters(['from', 'to', 'q', 'method']);
-        $filters['from'] = $filters['from'] ?: date('Y-m-01');
-        $filters['to'] = $filters['to'] ?: date('Y-m-d');
-        return $filters;
+        $from = get('from') ?: date('Y-m-01');
+        $to = get('to') ?: date('Y-m-d');
+        if ($from > $to) [$from, $to] = [$to, $from];
+
+        return [
+            'from' => $from,
+            'to' => $to,
+            'q' => get('q'),
+            'method' => get('method'),
+        ];
     }
 
-    private function listing(array $f): ListQuery
+    private function listing(array $f): array
     {
         // Admin và nhân viên đều được xem, lọc và xuất lịch sử toàn cửa hàng.
         return Sale::listing(null, $f['from'], $f['to'], $f['q'], $f['method']);
@@ -18,9 +24,10 @@ class SalesController extends Controller
 
     public function history(): void
     {
-        $from = get('from') ?: date('Y-m-01');
-        $to = get('to') ?: date('Y-m-d');
-        $sales = Sale::history(Auth::isAdmin() ? null : Auth::id(), $from, $to, get('q'));
+        $filters = $this->filters();
+        $from = $filters['from'];
+        $to = $filters['to'];
+        $sales = $this->listing($filters);
         $this->render('sales/history', compact('sales', 'from', 'to'));
     }
 

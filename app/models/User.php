@@ -4,7 +4,7 @@ class User
 {
     public static function all(): array
     {
-        return Database::all('SELECT id,name,username,role,phone,email,active,created_at,avatar_path FROM users ORDER BY id');
+        return Database::all('SELECT id,name,username,role,phone,email,active,created_at FROM users ORDER BY id');
     }
 
     public static function find(int $id): ?array
@@ -25,19 +25,19 @@ class User
     public static function create(array $d): int
     {
         return Database::insert(
-            'INSERT INTO users (name,username,password,role,phone,email,recovery_pin,security_question,security_answer,active,avatar_path)
-             VALUES (?,?,?,?,?,?,?,?,?,?,?)',
+            'INSERT INTO users (name,username,password,role,phone,email,recovery_pin,security_question,security_answer,active)
+             VALUES (?,?,?,?,?,?,?,?,?,?)',
             [$d['name'], $d['username'], password_hash($d['password'], PASSWORD_BCRYPT), 'cashier',
              $d['phone'] ?: null, $d['email'] ?: null,
              password_hash($d['pin'], PASSWORD_BCRYPT), $d['question'],
-             password_hash(mb_strtolower(trim($d['answer'])), PASSWORD_BCRYPT), 1, $d['avatar_path'] ?? null]
+             password_hash(mb_strtolower(trim($d['answer'])), PASSWORD_BCRYPT), 1]
         );
     }
 
     public static function update(int $id, array $d): void
     {
-        Database::exec('UPDATE users SET name=?, phone=?, email=?, avatar_path=?, security_question=? WHERE id=?',
-            [$d['name'], $d['phone'] ?: null, $d['email'] ?: null, $d['avatar_path'] ?? null, $d['question'], $id]);
+        Database::exec('UPDATE users SET name=?, phone=?, email=?, security_question=? WHERE id=?',
+            [$d['name'], $d['phone'] ?: null, $d['email'] ?: null, $d['question'], $id]);
         if ($d['answer'] !== '') {
             Database::exec('UPDATE users SET security_answer=? WHERE id=?',
                 [password_hash(mb_strtolower(trim($d['answer'])), PASSWORD_BCRYPT), $id]);

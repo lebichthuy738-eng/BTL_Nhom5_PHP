@@ -64,12 +64,19 @@ class Sale
     }
 
     /** Lịch sử đơn dùng chung cho Admin và nhân viên; có thể lọc theo userId nếu cần. */
-    public static function listing(?int $userId, string $from, string $to, string $q = '', string $method = ''): ListQuery
+    public static function listing(?int $userId, string $from, string $to, string $q = '', string $method = ''): array
     {
         $sql = 'SELECT s.*, u.name AS user_name FROM sales s LEFT JOIN users u ON u.id=s.user_id WHERE DATE(s.created_at) BETWEEN ? AND ?';
         $p = [$from, $to];
         if ($userId) { $sql .= ' AND s.user_id=?'; $p[] = $userId; }
         if ($q !== '') { $sql .= ' AND s.sale_code LIKE ?'; $p[] = "%$q%"; }
+        if ($method !== '' && in_array($method, ['cash', 'transfer'], true)) { $sql .= ' AND s.payment_method=?'; $p[] = $method; }
         return Database::all($sql . ' ORDER BY s.id DESC LIMIT 500', $p);
+    }
+
+    /** Lịch sử hóa đơn, dùng chung cho màn hình bán hàng và báo cáo. */
+    public static function history(?int $userId, string $from, string $to, string $q = ''): array
+    {
+        return self::listing($userId, $from, $to, $q);
     }
 }
