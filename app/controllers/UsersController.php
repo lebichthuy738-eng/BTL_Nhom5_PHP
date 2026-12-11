@@ -20,14 +20,18 @@ class UsersController extends Controller
         $id = (int) post('id');
         $d = ['name' => post('name'), 'username' => post('username'), 'password' => post('password'),
               'phone' => post('phone'), 'email' => post('email'), 'pin' => post('pin'),
-              'question' => post('question'), 'answer' => post('answer')];
+              'question' => trim(post('question')), 'answer' => trim(post('answer'))];
 
-        if ($d['name'] === '' || $d['question'] === '') {
-            flash('Vui lòng nhập đầy đủ họ tên và câu hỏi bảo mật', 'error');
+        if ($d['name'] === '') {
+            flash('Vui lòng nhập họ tên nhân viên', 'error');
             redirect('users/index', $id ? ['id' => $id] : []);
         }
         if ($d['pin'] !== '' && !preg_match('/^\d{6}$/', $d['pin'])) {
             flash('Mã PIN phải gồm đúng 6 chữ số', 'error');
+            redirect('users/index', $id ? ['id' => $id] : []);
+        }
+        if ($d['question'] === '' || (!$id && $d['answer'] === '')) {
+            flash('Vui lòng thiết lập câu hỏi và câu trả lời bảo mật', 'error');
             redirect('users/index', $id ? ['id' => $id] : []);
         }
 
@@ -40,8 +44,8 @@ class UsersController extends Controller
         $d['avatar_path'] = $uploadedAvatar ?? ($oldUser['avatar_path'] ?? null);
 
         if ($id === 0) {
-            if ($d['username'] === '' || strlen($d['password']) < 6 || $d['pin'] === '' || $d['answer'] === '') {
-                flash('Cần nhập tên đăng nhập, mật khẩu (≥6 ký tự), PIN và câu trả lời bảo mật', 'error');
+            if ($d['username'] === '' || strlen($d['password']) < 6 || $d['pin'] === '') {
+                flash('Cần nhập tên đăng nhập, mật khẩu (≥6 ký tự) và mã PIN khôi phục', 'error');
                 redirect('users/index');
             }
             if (User::usernameTaken($d['username'])) {

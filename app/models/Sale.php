@@ -63,8 +63,8 @@ class Sale
         return Database::all('SELECT i.*, p.name, p.unit FROM sale_items i JOIN products p ON p.id=i.product_id WHERE i.sale_id=?', [$id]);
     }
 
-    /** Lịch sử đơn; nhân viên (cashier) chỉ thấy đơn của chính mình. */
-    public static function history(?int $userId, string $from, string $to, string $q = ''): array
+    /** Lịch sử đơn dùng chung cho Admin và nhân viên; có thể lọc theo userId nếu cần. */
+    public static function listing(?int $userId, string $from, string $to, string $q = '', string $method = ''): ListQuery
     {
         $sql = 'SELECT s.*, u.name AS user_name FROM sales s LEFT JOIN users u ON u.id=s.user_id WHERE DATE(s.created_at) BETWEEN ? AND ?';
         $p = [$from, $to];

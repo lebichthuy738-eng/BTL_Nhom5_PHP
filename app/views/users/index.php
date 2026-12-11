@@ -18,8 +18,9 @@
       <label>Mật khẩu <?= $isEdit ? '(để trống nếu không đổi)' : '*' ?><input type="password" name="password" minlength="6" <?= $isEdit ? '' : 'required' ?>></label>
       <label>Số điện thoại<input name="phone" value="<?= e($edit['phone'] ?? '') ?>"></label>
       <label>Email<input type="email" name="email" value="<?= e($edit['email'] ?? '') ?>"></label>
-      <label>Câu hỏi bảo mật *<input name="question" required value="<?= e($edit['security_question'] ?? '') ?>"></label>
-      <label>Câu trả lời bảo mật <?= $isEdit ? '(để trống nếu không đổi)' : '*' ?><input name="answer" <?= $isEdit ? '' : 'required' ?>></label>
+      <label>Câu hỏi bảo mật *<input name="question" required value="<?= e($edit['security_question'] ?? '') ?>" placeholder="Ví dụ: Bạn sinh ra ở thành phố nào?"></label>
+      <label>Câu trả lời bảo mật <?= $isEdit ? '(để trống nếu không đổi)' : '*' ?><input name="answer" autocomplete="off" <?= $isEdit ? '' : 'required' ?>></label>
+      <p class="muted">Khôi phục tài khoản cần câu trả lời bảo mật và mã PIN 6 số.</p>
       <label>Mã PIN 6 số <?= $isEdit ? '(để trống nếu không đổi)' : '*' ?><input name="pin" inputmode="numeric" maxlength="6" pattern="\d{6}" <?= $isEdit ? '' : 'required' ?>></label>
       <div class="row"><button class="btn primary">Lưu</button><?php if ($isEdit): ?><a class="btn" href="<?= url('users/index') ?>">Hủy</a><?php endif; ?></div>
     </form>

@@ -1,14 +1,93 @@
-<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Đăng nhập - Red Mart</title><link rel="stylesheet" href="<?= asset('css/style.css') ?>"><link rel="stylesheet" href="<?= asset('css/retail-theme.css') ?>"></head>
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Đăng nhập - Red Mart</title>
+  <link rel="stylesheet" href="<?= asset('css/style.css') ?>">
+  <link rel="stylesheet" href="<?= asset('css/retail-theme.css') ?>">
+  <link rel="stylesheet" href="<?= asset('css/auth.css') ?>">
+
+  
+</head>
+
 <body class="auth-page">
-<form class="auth-card" method="post" action="<?= url('auth/login') ?>">
-  <img class="auth-logo" src="<?= asset('images/redmart-logo.webp') ?>" alt="Red Mart">
-  <p class="muted">Đăng nhập hệ thống quản lý bán hàng</p>
-  <?php if ($f = flash()): ?><div class="alert <?= e($f['type']) ?>"><?= e($f['msg']) ?></div><?php endif; ?>
-  <?php if ($error): ?><div class="alert error"><?= e($error) ?></div><?php endif; ?>
-  <?= csrf_field() ?>
-  <label>Tên đăng nhập<input name="username" required autofocus value="<?= e(post('username')) ?>"></label>
-  <label>Mật khẩu<input type="password" name="password" required></label>
-  <button class="btn primary block">Đăng nhập</button>
-  <p><a href="<?= url('auth/recover') ?>">Quên mật khẩu?</a></p>
-</form></body></html>
+  <main class="login-layout">
+    <section class="login-intro">
+      <div class="brand-row">
+        <img src="<?= asset('images/redmart-logo.webp') ?>" alt="Red Mart">
+        <span class="brand-divider" aria-hidden="true"></span>
+        <span class="brand-caption">QUẢN LÝ BÁN HÀNG</span>
+      </div>
+
+      <div class="intro-copy">
+        <p class="intro-kicker">HỆ THỐNG QUẢN LÝ CỬA HÀNG</p>
+        <h1>Chào mừng bạn trở lại</h1>
+        <p>Quản lý bán hàng, hàng hóa và hoạt động cửa hàng tại một nơi.</p>
+        <div class="intro-highlights" aria-label="Tính năng hệ thống">
+          <div class="intro-highlight"><span class="highlight-icon">01</span><span><strong>Bán hàng</strong><small>Thao tác nhanh tại quầy</small></span></div>
+          <div class="intro-highlight"><span class="highlight-icon">02</span><span><strong>Hàng hóa</strong><small>Nắm tình hình tồn kho</small></span></div>
+          <div class="intro-highlight"><span class="highlight-icon">03</span><span><strong>Báo cáo</strong><small>Theo dõi hoạt động cửa hàng</small></span></div>
+        </div>
+      </div>
+
+      <p class="intro-footer">
+        <span aria-hidden="true"></span>
+        Bán hàng · Hàng hóa · Báo cáo
+      </p>
+    </section>
+
+    <section class="login-content">
+      <form class="login-form" method="post" action="<?= url('auth/login') ?>">
+        <p class="form-kicker">TÀI KHOẢN RED MART</p>
+        <h2>Đăng nhập</h2>
+        <p class="form-subtitle">Nhập thông tin để tiếp tục vào hệ thống.</p>
+
+        <?php if ($f = flash()): ?>
+          <div class="auth-alert <?= e($f['type']) ?>" role="status">
+            <?= e($f['msg']) ?>
+          </div>
+        <?php endif; ?>
+
+        <?php if (!empty($error)): ?>
+          <div class="auth-alert" role="alert"><?= e($error) ?></div>
+        <?php endif; ?>
+
+        <?= csrf_field() ?>
+
+        <label class="login-field">
+          <span>Tên đăng nhập</span>
+          <input
+            name="username"
+            autocomplete="username"
+            required
+            autofocus
+            value="<?= e($username ?? post('username')) ?>">
+        </label>
+
+        <label class="login-field">
+          <span>Mật khẩu</span>
+          <input
+            type="password"
+            name="password"
+            autocomplete="current-password"
+            required>
+        </label>
+
+        <button class="login-button" type="submit">
+          Đăng nhập <span aria-hidden="true">→</span>
+        </button>
+
+        <p class="recover-link">
+          Quên mật khẩu? <a href="<?= url('auth/recover') ?>">Khôi phục tài khoản</a>
+        </p>
+
+        <p class="secure-note">
+          <span aria-hidden="true">✓</span>
+          Đăng nhập an toàn · Red Mart
+        </p>
+      </form>
+    </section>
+  </main>
+</body>
+</html>

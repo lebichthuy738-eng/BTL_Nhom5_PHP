@@ -30,22 +30,23 @@ class User
             [$d['name'], $d['username'], password_hash($d['password'], PASSWORD_BCRYPT), 'cashier',
              $d['phone'] ?: null, $d['email'] ?: null,
              password_hash($d['pin'], PASSWORD_BCRYPT), $d['question'],
-             password_hash(mb_strtolower($d['answer']), PASSWORD_BCRYPT), 1, $d['avatar_path'] ?? null]
+             password_hash(mb_strtolower(trim($d['answer'])), PASSWORD_BCRYPT), 1, $d['avatar_path'] ?? null]
         );
     }
 
     public static function update(int $id, array $d): void
     {
-        Database::exec('UPDATE users SET name=?, phone=?, email=?, security_question=?, avatar_path=? WHERE id=?',
-            [$d['name'], $d['phone'] ?: null, $d['email'] ?: null, $d['question'], $d['avatar_path'] ?? null, $id]);
+        Database::exec('UPDATE users SET name=?, phone=?, email=?, avatar_path=?, security_question=? WHERE id=?',
+            [$d['name'], $d['phone'] ?: null, $d['email'] ?: null, $d['avatar_path'] ?? null, $d['question'], $id]);
+        if ($d['answer'] !== '') {
+            Database::exec('UPDATE users SET security_answer=? WHERE id=?',
+                [password_hash(mb_strtolower(trim($d['answer'])), PASSWORD_BCRYPT), $id]);
+        }
         if ($d['password'] !== '') {
             Database::exec('UPDATE users SET password=? WHERE id=?', [password_hash($d['password'], PASSWORD_BCRYPT), $id]);
         }
         if ($d['pin'] !== '') {
             Database::exec('UPDATE users SET recovery_pin=? WHERE id=?', [password_hash($d['pin'], PASSWORD_BCRYPT), $id]);
-        }
-        if ($d['answer'] !== '') {
-            Database::exec('UPDATE users SET security_answer=? WHERE id=?', [password_hash(mb_strtolower($d['answer']), PASSWORD_BCRYPT), $id]);
         }
     }
 
