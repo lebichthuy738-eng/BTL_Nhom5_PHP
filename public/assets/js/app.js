@@ -155,6 +155,347 @@
     if (event.key === 'Enter' && event.target.id === 'barcode') event.preventDefault();
   });
 
+  function createTablePagination(options) {
+    var table = options && options.table;
+    if (!table || table.dataset.paginationInit === 'true') return null;
+
+    var tbody = (table.tBodies && table.tBodies[0]) || table.querySelector('tbody');
+    if (!tbody) return null;
+
+    function isPlaceholderRow(row) {
+      if (!row || row.tagName !== 'TR') return true;
+      if (row.hasAttribute('data-empty-state') || row.hasAttribute('data-pagination-empty')) return true;
+      if (row.children.length === 1) {
+        var onlyCell = row.children[0];
+        if (onlyCell && onlyCell.tagName === 'TD' && onlyCell.hasAttribute('colspan')) {
+          return true;
+        }
+      }
+      return false;
+    }
+
+    table.dataset.paginationInit = 'true';
+    tbody.dataset.emptyState = 'off';
+
+    // Remove any generic or server-rendered empty-state placeholder before paginating.
+    Array.prototype.slice.call(tbody.children).forEach(function (row) {
+      if (isPlaceholderRow(row)) row.remove();
+    });
+
+    var pageSize = (options && options.pageSize) || 10;
+    var pageParam = (options && options.pageParam) || 'page';
+    var emptyText = (options && options.emptyText) || 'Không có dữ liệu phù hợp';
+    var clearFilterLabel = (options && options.clearFilterLabel) || 'Xóa bộ lọc';
+    var onClearFilters = options && typeof options.onClearFilters === 'function' ? options.onClearFilters : null;
+
+    var bar = document.createElement('div');
+    bar.className = 'pagination-bar';
+    bar.setAttribute('data-pagination-bar', 'true');
+    bar.setAttribute('role', 'navigation');
+    bar.setAttribute('aria-label', 'Phân trang danh sách');
+
+    var info = document.createElement('div');
+    info.className = 'pagination-info';
+    info.setAttribute('aria-live', 'polite');
+
+    var controls = document.createElement('div');
+    controls.className = 'pagination-controls';
+
+    var prevBtn = document.createElement('button');
+    prevBtn.type = 'button';
+    prevBtn.className = 'btn pagination-btn';
+    prevBtn.setAttribute('data-pagination-prev', 'true');
+    prevBtn.textContent = 'Trước';
+
+    var nextBtn = document.createElement('button');
+    nextBtn.type = 'button';
+    nextBtn.className = 'btn pagination-btn';
+    nextBtn.setAttribute('data-pagination-next', 'true');
+    nextBtn.textContent = 'Sau';
+
+    controls.appendChild(prevBtn);
+    controls.appendChild(nextBtn);
+    bar.appendChild(info);
+    bar.appendChild(controls);
+
+    if (options && options.insertAfter && options.insertAfter.parentNode) {
+      options.insertAfter.insertAdjacentElement('afterend', bar);
+    } else if (table.parentNode) {
+      table.parentNode.insertBefore(bar, table);
+    }
+
+    var currentPage = 1;
+    var isInternalMutation = false;
+
+    function getDataRows() {
+      var rows = [];
+      for (var i = 0; i < tbody.children.length; i++) {
+        var child = tbody.children[i];
+        if (!isPlaceholderRow(child)) {
+          rows.push(child);
+        }
+      }
+      return rows;
+    }
+
+    function getColumnCount() {
+      return table.querySelectorAll('thead th').length || 1;
+    }
+
+    function ensureEmptyRow(show) {
+      isInternalMutation = true;
+      try {
+        var existing = tbody.querySelector('[data-pagination-empty="true"]');
+        if (!show) {
+          if (existing) existing.remove();
+          return;
+        }
+        if (existing) {
+          var existingCell = existing.querySelector('td');
+          if (existingCell) existingCell.colSpan = getColumnCount();
+          return;
+        }
+
+        var row = document.createElement('tr');
+        row.className = 'empty-table-row pagination-empty-row';
+        row.setAttribute('data-pagination-empty', 'true');
+
+        var cell = document.createElement('td');
+        cell.colSpan = getColumnCount();
+        cell.className = 'empty-state-cell';
+
+        var box = document.createElement('div');
+        box.className = 'pagination-empty-box';
+
+        var msg = document.createElement('p');
+        msg.className = 'pagination-empty-text';
+        msg.textContent = emptyText;
+        box.appendChild(msg);
+
+        if (onClearFilters) {
+          var clearBtn = document.createElement('button');
+          clearBtn.type = 'button';
+          clearBtn.className = 'btn pagination-clear-btn';
+          clearBtn.textContent = clearFilterLabel;
+          clearBtn.addEventListener('click', onClearFilters);
+          box.appendChild(clearBtn);
+        }
+
+        cell.appendChild(box);
+        row.appendChild(cell);
+        tbody.appendChild(row);
+      } finally {
+        isInternalMutation = false;
+      }
+    }
+
+    function parsePageFromUrl(totalPages) {
+      if (totalPages <= 0) return 0;
+      var params = new URLSearchParams(window.location.search);
+      var raw = params.get(pageParam);
+      if (raw === null || raw === '') return 1;
+      if (!/^\d+$/.test(raw)) return 1;
+      var parsed = parseInt(raw, 10);
+      if (parsed < 1) return 1;
+      if (parsed > totalPages) return totalPages;
+      return parsed;
+    }
+
+    function syncUrl(page, mode) {
+      if (!window.history || mode === 'none') return;
+      var url = new URL(window.location.href);
+      var currentParam = url.searchParams.get(pageParam);
+
+      if (page > 0) {
+        if (mode === 'push') {
+          if (currentParam === String(page)) return;
+          url.searchParams.set(pageParam, String(page));
+          window.history.pushState({ paginationPage: page }, '', url.toString());
+        } else if (currentParam !== String(page)) {
+          url.searchParams.set(pageParam, String(page));
+          window.history.replaceState({ paginationPage: page }, '', url.toString());
+        }
+      } else if (url.searchParams.has(pageParam)) {
+        url.searchParams.delete(pageParam);
+        window.history.replaceState({ paginationPage: 0 }, '', url.toString());
+      }
+    }
+
+    function render(targetPage, historyMode) {
+      var rows = getDataRows();
+      var totalItems = rows.length;
+      var totalPages = totalItems > 0 ? Math.ceil(totalItems / pageSize) : 0;
+
+      if (totalItems === 0) {
+        currentPage = 0;
+        bar.hidden = true;
+        ensureEmptyRow(true);
+        syncUrl(0, historyMode === 'none' ? 'none' : 'replace');
+        return;
+      }
+
+      ensureEmptyRow(false);
+
+      var nextPage;
+      if (typeof targetPage === 'number' && !isNaN(targetPage)) {
+        nextPage = Math.max(1, Math.min(Math.floor(targetPage), totalPages));
+      } else {
+        nextPage = parsePageFromUrl(totalPages);
+      }
+
+      currentPage = nextPage;
+
+      var startIndex = (currentPage - 1) * pageSize;
+      var endIndex = Math.min(startIndex + pageSize, totalItems);
+
+      for (var i = 0; i < totalItems; i++) {
+        var visible = i >= startIndex && i < endIndex;
+        rows[i].classList.toggle('pagination-row-hidden', !visible);
+        rows[i].hidden = !visible;
+      }
+
+      info.textContent =
+        'Đang hiển thị ' + (startIndex + 1) + '–' + endIndex +
+        ' trên tổng số ' + totalItems + ' bản ghi | Trang ' + currentPage + '/' + totalPages;
+      bar.hidden = false;
+
+      if (totalPages <= 1) {
+        controls.hidden = true;
+        prevBtn.disabled = true;
+        nextBtn.disabled = true;
+      } else {
+        controls.hidden = false;
+        prevBtn.disabled = currentPage <= 1;
+        nextBtn.disabled = currentPage >= totalPages;
+      }
+
+      if (historyMode) {
+        syncUrl(currentPage, historyMode);
+      }
+    }
+
+    prevBtn.addEventListener('click', function () {
+      if (currentPage > 1) render(currentPage - 1, 'push');
+    });
+
+    nextBtn.addEventListener('click', function () {
+      var totalPages = Math.ceil(getDataRows().length / pageSize);
+      if (currentPage < totalPages) render(currentPage + 1, 'push');
+    });
+
+    window.addEventListener('popstate', function () {
+      render(null, 'replace');
+    });
+
+    if (window.MutationObserver) {
+      var observer = new window.MutationObserver(function (mutations) {
+        if (isInternalMutation) return;
+        var changed = mutations.some(function (m) {
+          return m.type === 'childList' && (m.addedNodes.length > 0 || m.removedNodes.length > 0);
+        });
+        if (!changed) return;
+
+        var rows = getDataRows();
+        var totalPages = rows.length > 0 ? Math.ceil(rows.length / pageSize) : 0;
+        var target = totalPages > 0 ? Math.max(1, Math.min(currentPage || 1, totalPages)) : 0;
+        render(target, 'replace');
+      });
+      observer.observe(tbody, { childList: true });
+    }
+
+    var api = {
+      refresh: function (page) {
+        render(typeof page === 'number' ? page : currentPage, 'replace');
+      },
+      goToPage: function (page) {
+        render(page, 'push');
+      },
+      getState: function () {
+        var totalItems = getDataRows().length;
+        var totalPages = totalItems > 0 ? Math.ceil(totalItems / pageSize) : 0;
+        return {
+          currentPage: currentPage,
+          totalPages: totalPages,
+          totalItems: totalItems,
+          pageSize: pageSize
+        };
+      }
+    };
+
+    table._redmartPagination = api;
+    render(null, 'replace');
+    return api;
+  }
+
+  var PAGINATED_ROUTES = {
+    'products/index': {
+      filterNames: ['q', 'cat', 'status'],
+      emptyText: 'Không có dữ liệu phù hợp'
+    },
+    'categories/index': {
+      filterNames: ['q'],
+      emptyText: 'Không có danh mục phù hợp'
+    },
+    'suppliers/index': {
+      filterNames: ['q', 'status'],
+      emptyText: 'Không có nhà cung cấp phù hợp'
+    },
+    'sales/history': {
+      filterNames: ['from', 'to', 'q'],
+      emptyText: 'Không có đơn hàng'
+    }
+  };
+
+  function initModuleListPagination() {
+    var params = new URLSearchParams(window.location.search);
+    var route = params.get('r');
+    var config = route && Object.prototype.hasOwnProperty.call(PAGINATED_ROUTES, route)
+      ? PAGINATED_ROUTES[route]
+      : null;
+    if (!config) return;
+
+    var routeInput = document.querySelector('.content .card form.filters input[name="r"][value="' + route + '"]');
+    var filterForm = routeInput ? routeInput.closest('form.filters') : null;
+    var card = filterForm ? filterForm.closest('.card') : null;
+    var scrollWrap = card ? card.querySelector('.scroll') : null;
+    var table = scrollWrap ? scrollWrap.querySelector('table.table') : null;
+    if (!filterForm || !table) return;
+
+    createTablePagination({
+      table: table,
+      insertAfter: filterForm,
+      pageSize: 10,
+      pageParam: 'page',
+      emptyText: config.emptyText,
+      clearFilterLabel: 'Xóa bộ lọc',
+      onClearFilters: function () {
+        var nextUrl = new URL(window.location.href);
+        var keysToClear = config.filterNames.concat(['page']);
+        var hasQueryState = keysToClear.some(function (key) {
+          return nextUrl.searchParams.has(key) && nextUrl.searchParams.get(key) !== '';
+        });
+
+        config.filterNames.forEach(function (name) {
+          var field = filterForm.querySelector('[name="' + name + '"]');
+          if (field) field.value = '';
+          nextUrl.searchParams.delete(name);
+        });
+        nextUrl.searchParams.delete('page');
+
+        if (hasQueryState) {
+          window.location.assign(nextUrl.toString());
+        } else if (table._redmartPagination) {
+          table._redmartPagination.refresh(1);
+        }
+      }
+    });
+  }
+
+  window.RedMartPagination = {
+    create: createTablePagination
+  };
+
   prepareToasts();
+  initModuleListPagination();
   addTableEmptyStates();
 })();
