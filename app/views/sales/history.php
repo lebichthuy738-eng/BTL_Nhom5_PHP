@@ -2,11 +2,42 @@
 $title = 'Lịch sử đơn hàng';
 $methods = ['cash' => 'Tiền mặt', 'transfer' => 'VietQR'];
 ?>
-<div class="head">
-  <h2>Lịch sử đơn hàng</h2>
-  <a class="btn" href="<?= e(url('sales/export', $filters)) ?>"><?= Xlsx::available() ? 'Xuất Excel' : 'Xuất CSV' ?></a>
-</div>
-<div class="card">
+<style>
+.sales-history { container-type:inline-size; }
+.sales-history .filters { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)) auto; align-items:end; }
+.sales-history .filters :is(label,input,select) { min-width:0; width:100%; }
+.sales-history .filters :is(input,select,.btn) { height:42px; }
+.sales-history .filter-buttons { display:flex; gap:10px; }
+.sales-history .filter-buttons .btn { display:flex; align-items:center; justify-content:center; }
+.sales-history .actions a + a { margin-left:12px; }
+.sales-history nav { justify-content:flex-end; margin-top:16px; flex-wrap:wrap; }
+@container (max-width:890px) {
+  .sales-history .filters { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .sales-history .filter-buttons { grid-column:1/-1; justify-content:flex-end; }
+}
+@container (max-width:680px) {
+  .sales-history .table { display:block; min-width:0; }
+  .sales-history thead { display:none; }
+  .sales-history tbody { display:block; }
+  .sales-history tr { display:grid; grid-template-columns:1fr auto; gap:4px 12px; padding:14px 0; border-top:1px solid var(--line); }
+  .sales-history td { padding:0; border:0; overflow-wrap:anywhere; }
+  .sales-history td:first-child, .sales-history td.r { font-weight:700; }
+  .sales-history td.r { grid-area:1/2; }
+  .sales-history td:nth-child(2) { grid-area:2/1; }
+  .sales-history td:nth-child(4) { grid-area:2/2; text-align:right; }
+  .sales-history td:nth-child(3), .sales-history .actions { grid-column:1/-1; }
+  .sales-history .actions { margin-top:6px; }
+}
+@container (max-width:440px) {
+  .sales-history .filter-buttons { gap:6px; }
+  .sales-history .filter-buttons .btn { flex:auto; padding-inline:6px; }
+}
+@container (max-width:310px) {
+  .sales-history .filters { grid-template-columns:1fr; }
+}
+</style>
+<h2>Lịch sử đơn hàng</h2>
+<div class="card sales-history">
   <form class="filters" method="get">
     <input type="hidden" name="r" value="sales/history">
     <label>Từ ngày <input type="date" name="from" value="<?= e($filters['from']) ?>"></label>
@@ -20,8 +51,11 @@ $methods = ['cash' => 'Tiền mặt', 'transfer' => 'VietQR'];
         <?php endforeach; ?>
       </select>
     </label>
-    <button class="btn primary">Lọc</button>
-    <a class="btn" href="<?= url('sales/history') ?>">Đặt lại</a>
+    <div class="filter-buttons">
+      <button class="btn primary">Lọc</button>
+      <a class="btn" href="<?= url('sales/history') ?>">Đặt lại</a>
+      <a class="btn" href="<?= e(url('sales/export', $filters)) ?>"><?= Xlsx::available() ? 'Xuất Excel' : 'Xuất CSV' ?></a>
+    </div>
   </form>
   <p><?= (int) $totals['orders'] ?> đơn · Tổng doanh thu <b><?= money($totals['amount']) ?></b></p>
   <div class="scroll"><table class="table">

@@ -1,7 +1,23 @@
 <?php $title = 'Chi tiết tồn kho'; $isAdmin = Auth::isAdmin(); $types = ['in' => 'Nhập', 'out' => 'Xuất', 'adjustment' => 'Điều chỉnh'];
 $status = $p['stock'] <= 0 ? ['Hết hàng', 'off'] : ($p['stock'] <= $p['min_stock'] ? ['Sắp hết', 'warn'] : ['Đủ hàng', 'ok']); ?>
+<style>
+.stock-summary { container-type:inline-size; }
+.stock-summary .kv { grid-template-columns:repeat(3,minmax(0,1fr)); overflow-wrap:anywhere; }
+#sua.grid2 { align-items:stretch; margin-bottom:18px; }
+#sua .card { display:flex; flex-direction:column; min-width:0; }
+#sua .form { display:grid; flex:1; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:end; }
+#sua .form label:only-of-type, #sua .form button { grid-column:1/-1; }
+#sua .form label { min-width:0; }
+@container (max-width:540px) {
+  .stock-summary .kv { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .stock-summary .kv > :nth-child(5) { grid-column:1/-1; }
+}
+@media (max-width:1100px) {
+  #sua.grid2, #sua .form { grid-template-columns:minmax(0,1fr); }
+}
+</style>
 <div class="head"><h2>🏬 <?= e($p['name']) ?> <span class="tag <?= $status[1] ?>"><?= $status[0] ?></span></h2><a class="btn" href="<?= url('stock/index') ?>">← Quay lại</a></div>
-<div class="card">
+<div class="card stock-summary">
   <div class="kv">
     <div><small>Mã vạch</small><b><?= e($p['barcode'] ?: '—') ?></b></div>
     <div><small>Tồn hiện tại</small><b><?= qty($p['stock']) . ' ' . e($p['unit']) ?></b></div>

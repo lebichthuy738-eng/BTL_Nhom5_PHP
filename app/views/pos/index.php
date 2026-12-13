@@ -1,4 +1,29 @@
 <?php $title = 'Bán hàng POS'; ?>
+<style>
+#pos > section { min-width:0; }
+#pos .pos-right { container-type:inline-size; }
+#cart { min-width:0; }
+#cart :is(th,td) { padding:10px 6px; }
+#cart .r { white-space:nowrap; }
+#cart td:first-child { overflow-wrap:anywhere; }
+#pos .pcard b { flex:1; overflow-wrap:anywhere; }
+#pos .seg input { min-height:0; }
+#payModal .row { flex-wrap:wrap; }
+#qrImg { max-width:100%; }
+@container (max-width:370px) {
+  #cart, #cart tbody { display:block; }
+  #cart thead { display:none; }
+  #cart tr { display:grid; grid-template-columns:1fr auto; align-items:center; padding:8px 0; border-top:1px solid var(--line); }
+  #cart td { padding:4px 0; border:0; }
+  #cart td:last-child { grid-area:1/2; text-align:right; }
+  #cart .qtybox { grid-area:2/1; }
+}
+@media (max-width:480px) {
+  #pos .grid-products { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  #pos .pcard { padding:10px; }
+  #payModal .row .btn { flex:auto; padding-inline:10px; }
+}
+</style>
 <h2>Bán hàng POS</h2>
 <p id="saleStatus" role="status" hidden></p>
 <div class="pos" id="pos" data-csrf="<?= csrf_token() ?>" data-checkout="<?= url('pos/checkout') ?>"
