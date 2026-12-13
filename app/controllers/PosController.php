@@ -4,12 +4,11 @@ class PosController extends Controller
 {
     public function index(): void
     {
-        $bankReady = Setting::get('bank_account') !== '' && Setting::get('bank_bin') !== '';
         $this->render('pos/index', [
-            'products' => Product::sellable(),
+            'products' => Sale::posProducts(),
             'bank' => [
-                'ready' => $bankReady,
-                'bin' => Setting::get('bank_bin'), 'account' => Setting::get('bank_account'), 'name' => Setting::get('bank_account_name'),
+                'ready' => Sale::hasVietQrConfig(),
+                'bin' => trim(Setting::get('bank_bin')), 'account' => trim(Setting::get('bank_account')), 'name' => Setting::get('bank_account_name'),
             ],
         ]);
     }
@@ -19,10 +18,24 @@ class PosController extends Controller
     {
         $this->requirePost();
         $in = json_decode(file_get_contents('php://input'), true) ?: [];
-        // CSRF cho request JSON gửi qua header
+        if (!is_array($in['cart'] ?? null) || !is_string($in['method'] ?? 'cash')
+            || !is_numeric($in['paid'] ?? 0) || (isset($in['total']) && !is_numeric($in['total']))) {
+            $this->json(['ok' => false, 'message' => 'Dữ liệu thanh toán không hợp lệ. Vui lòng tải lại POS.'], 422);
+        }
+        // Khi mất phản hồi, gửi lại cùng yêu cầu trong phiên sẽ nhận hóa đơn cũ.
+        $key = hash('sha256', Auth::id() . ':' . json_encode($in));
+        $recent = $_SESSION['pos_receipts'] ?? [];
         try {
-            $id = Sale::checkout($in['cart'] ?? [], (string) ($in['method'] ?? 'cash'), (float) ($in['paid'] ?? 0), (float) ($in['discount'] ?? 0));
-            $this->json(['ok' => true, 'sale_id' => $id, 'invoice_url' => url('sales/invoice', ['id' => $id])]);
+            $id = $recent[$key] ?? Sale::checkout(
+                $in['cart'], $in['method'] ?? 'cash', (float) ($in['paid'] ?? 0),
+                0, isset($in['total']) ? (float) $in['total'] : null
+            );
+            if (!empty($in['requestId'])) {
+                $recent[$key] = $id;
+                $_SESSION['pos_receipts'] = array_slice($recent, -20, null, true);
+            }
+            $this->json(['ok' => true, 'sale_id' => $id, 'code' => Sale::find($id)['sale_code'],
+                'invoice_url' => url('sales/invoice', ['id' => $id])]);
         } catch (DomainException $e) {
             $this->json(['ok' => false, 'message' => $e->getMessage()], 422);
         }

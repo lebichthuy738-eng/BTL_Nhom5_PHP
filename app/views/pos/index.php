@@ -1,9 +1,10 @@
 <?php $title = 'Bán hàng POS'; ?>
 <h2>Bán hàng POS</h2>
+<p id="saleStatus" role="status" hidden></p>
 <div class="pos" id="pos" data-csrf="<?= csrf_token() ?>" data-checkout="<?= url('pos/checkout') ?>"
      data-bank='<?= e(json_encode($bank, JSON_UNESCAPED_UNICODE)) ?>' data-store="<?= e(Setting::get('store_name')) ?>">
   <section class="card pos-left">
-    <label class="scanbox">Quét mã vạch hoặc tìm sản phẩm<input id="search" autofocus autocomplete="off" placeholder="Quét mã vạch rồi nhấn Enter…"></label>
+    <label class="scanbox">Quét mã vạch hoặc tìm sản phẩm<input id="search" autofocus autocomplete="off" placeholder="Nhập mã vạch hoặc tên sản phẩm…"></label>
     <div id="results" class="results"></div>
     <div class="grid-products" id="grid"></div>
   </section>
@@ -24,5 +25,5 @@
     <div class="row"><button class="btn primary" id="confirmPay">Xác nhận thanh toán</button><button class="btn" id="cancelPay">Hủy</button></div>
   </div></div>
 </div>
-<script>window.POS_PRODUCTS = <?= json_encode($products, JSON_UNESCAPED_UNICODE | JSON_NUMERIC_CHECK) ?>;</script>
+<script>window.POS_PRODUCTS = <?= json_encode($products, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) ?>;</script>
 <script src="<?= asset('js/pos.js') ?>"></script>
