@@ -3,6 +3,7 @@
   var root = document.getElementById('pos');
   var PRODUCTS = window.POS_PRODUCTS || [];
   var bank = JSON.parse(root.dataset.bank);
+  var pending = false, requestId = null;
   var cart = {};   // id -> {p, qty}
   var $ = function (id) { return document.getElementById(id); };
   var fmt = function (n) { return Math.round(n).toLocaleString('vi-VN') + ' đ'; };
@@ -18,6 +19,8 @@
   }
 
   function render() {
+    requestId = null;
+    $('saleStatus').hidden = true;
     var tb = document.querySelector('#cart tbody'), ids = Object.keys(cart);
     tb.innerHTML = ids.map(function (id) {
       var l = cart[id];
@@ -58,7 +61,7 @@
     e.preventDefault();
     var q = search.value.trim(); if (!q) return;
     var exact = PRODUCTS.filter(function (p) { return p.barcode === q; })[0];
-    var list = exact ? [exact] : match(q);
+    var list = exact ? [exact] : (/^\d+$/.test(q) ? [] : match(q));
     if (list.length === 1) { add(list[0]); search.value = ''; results.innerHTML = ''; }
     else if (!list.length) { results.innerHTML = '<span class="danger">Không tìm thấy sản phẩm</span>'; search.select(); }
   });
@@ -67,9 +70,15 @@
     add(PRODUCTS.filter(function (p) { return p.id == b.dataset.pid; })[0]);
     search.value = ''; results.innerHTML = ''; search.focus();
   });
-  $('grid').innerHTML = PRODUCTS.slice(0, 24).map(function (p) {
-    return '<button class="pcard" data-pid="' + p.id + '"><b>' + esc(p.name) + '</b><span>' + fmt(p.sell_price) + '</span><small>Tồn ' + p.stock + '</small></button>';
-  }).join('');
+  function renderGrid() {
+    $('grid').innerHTML = PRODUCTS.slice(0, 24).map(function (p) {
+      var empty = p.stock < 1;
+      return '<button class="pcard" data-pid="' + p.id + '"' + (empty ? ' disabled' : '') + '><b>' +
+        esc(p.name) + '</b><span>' + fmt(p.sell_price) + '</span><small>' +
+        (empty ? 'Hết hàng' : 'Có thể bán ' + p.stock) + '</small></button>';
+    }).join('');
+  }
+  renderGrid();
   $('grid').addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return;
     add(PRODUCTS.filter(function (p) { return p.id == b.dataset.pid; })[0]);
@@ -83,37 +92,78 @@
     var cash = method() === 'cash';
     $('cashBox').hidden = !cash; $('qrBox').hidden = cash; $('payError').hidden = true;
     if (!cash) {
-      if (!bank.ready) { $('payError').textContent = 'Chưa cấu hình VietQR. Vui lòng nhờ Admin thiết lập tại Cài đặt.'; $('payError').hidden = false; $('qrBox').hidden = true; return; }
+      if (!bank.ready) {
+        $('payError').textContent = 'Chưa cấu hình VietQR. Vui lòng nhờ Admin thiết lập tại Cài đặt.';
+        $('payError').hidden = false;
+        $('qrBox').hidden = true;
+        return;
+      }
+      $('qrImg').onerror = function () {
+        if (method() === 'transfer') {
+          $('payError').textContent = 'Không tải được mã QR. Kiểm tra kết nối hoặc chọn tiền mặt.';
+          $('payError').hidden = false;
+        }
+      };
       $('qrImg').src = 'https://img.vietqr.io/image/' + bank.bin + '-' + bank.account + '-compact2.png?amount=' + Math.round(total()) +
         '&addInfo=' + encodeURIComponent('Thanh toan don hang') + '&accountName=' + encodeURIComponent(bank.name || '');
     }
   }
-  function open() { if (!Object.keys(cart).length) return; $('payTotal').textContent = fmt(total()); $('paid').value = ''; $('change').textContent = fmt(0); modal.hidden = false; showMethod(); if (method() === 'cash') $('paid').focus(); }
+  function open() { if (pending || !modal.hidden || !Object.keys(cart).length) return; $('payTotal').textContent = fmt(total()); $('paid').value = ''; $('change').textContent = fmt(0); modal.hidden = false; showMethod(); if (method() === 'cash') $('paid').focus(); }
   $('payBtn').onclick = open;
-  document.addEventListener('keydown', function (e) { if (e.key === 'F9') { e.preventDefault(); open(); } if (e.key === 'Escape') modal.hidden = true; });
+  document.addEventListener('keydown', function (e) { if (e.key === 'F9') { e.preventDefault(); open(); } if (!pending && e.key === 'Escape') modal.hidden = true; });
   $('cancelPay').onclick = function () { modal.hidden = true; search.focus(); };
   document.querySelectorAll('input[name=method]').forEach(function (r) { r.onchange = showMethod; });
   $('paid').addEventListener('input', updateChange);
 
   $('confirmPay').onclick = function () {
+    if (pending || modal.hidden || !Object.keys(cart).length) return;
     var m = method(), paid = Number($('paid').value || 0), err = $('payError');
     err.hidden = true;
-    if (m === 'transfer' && !bank.ready) { err.textContent = 'Chưa cấu hình VietQR.'; err.hidden = false; return; }
+    if (m === 'transfer' && !bank.ready) { showMethod(); return; }
     if (m === 'cash' && paid < total()) { err.textContent = 'Số tiền khách đưa chưa đủ'; err.hidden = false; return; }
+    if (m === 'transfer' && (!$('qrImg').complete || !$('qrImg').naturalWidth)) {
+      err.textContent = 'Mã QR chưa tải được. Kiểm tra kết nối hoặc chọn tiền mặt.';
+      err.hidden = false;
+      return;
+    }
+    if (!requestId) requestId = Date.now() + '-' + Math.random().toString(36).slice(2);
+    pending = true;
+    root.querySelectorAll('section').forEach(function (section) { section.inert = true; });
+    modal.querySelectorAll('input,button').forEach(function (el) { el.disabled = true; });
     var win = window.open('', '_blank');   // mở trước để không bị chặn popup
-    var btn = $('confirmPay'); btn.disabled = true;
+    var btn = $('confirmPay'); btn.textContent = 'Đang xử lý…';
     fetch(root.dataset.checkout, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': root.dataset.csrf },
-      body: JSON.stringify({ method: m, paid: paid, cart: Object.values(cart).map(function (l) { return { id: l.p.id, qty: l.qty }; }) })
+      body: JSON.stringify({ method: m, paid: paid, total: total(), requestId: requestId, cart: Object.values(cart).map(function (l) { return { id: l.p.id, qty: l.qty }; }) })
     }).then(function (r) { return r.json(); }).then(function (d) {
-      btn.disabled = false;
       if (!d.ok) { if (win) win.close(); err.textContent = d.message || 'Có lỗi xảy ra'; err.hidden = false; return; }
       Object.keys(cart).forEach(function (id) { var p = cart[id].p; p.stock -= cart[id].qty; });
-      cart = {}; render(); modal.hidden = true;
-      if (win) win.location = d.invoice_url;
-      search.focus();
-    }).catch(function () { btn.disabled = false; if (win) win.close(); err.textContent = 'Không kết nối được máy chủ'; err.hidden = false; });
+      cart = {};
+      render();
+      renderGrid();
+      modal.hidden = true;
+      var status = $('saleStatus');
+      status.textContent = 'Đã thanh toán ' + d.code + '. ';
+      var link = document.createElement('a');
+      link.href = d.invoice_url;
+      link.target = '_blank';
+      link.rel = 'noopener';
+      link.textContent = 'In lại / Lưu PDF';
+      status.appendChild(link);
+      status.hidden = false;
+      if (win && !win.closed) win.location = d.invoice_url;
+    }).catch(function () {
+      if (win && !win.closed) win.close();
+      err.textContent = 'Chưa nhận được kết quả. Kiểm tra lịch sử đơn trước khi thử lại.';
+      err.hidden = false;
+    }).finally(function () {
+      pending = false;
+      root.querySelectorAll('section').forEach(function (section) { section.inert = false; });
+      if (modal.hidden) search.focus();
+      modal.querySelectorAll('input,button').forEach(function (el) { el.disabled = false; });
+      btn.textContent = 'Xác nhận thanh toán';
+    });
   };
   render();
 })();
