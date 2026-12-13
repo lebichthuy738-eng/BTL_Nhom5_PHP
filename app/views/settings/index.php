@@ -10,8 +10,8 @@
     <label>Cảnh báo hạn sử dụng trước (ngày)<input type="number" min="0" name="expiry_warning_days" value="<?= $g('expiry_warning_days') ?>"></label></div></div>
   <div class="card"><h3>Thanh toán VietQR</h3><div class="form">
     <label>Ngân hàng<select name="bank_bin" id="bank_bin"><?php foreach ($banks as $bin => $n): ?><option value="<?= $bin ?>" <?= ($s['bank_bin'] ?? '') === $bin ? 'selected' : '' ?>><?= e($n) ?></option><?php endforeach; ?></select></label>
-    <label>Số tài khoản<input name="bank_account" id="bank_account" inputmode="numeric" value="<?= $g('bank_account') ?>"></label>
-    <label>Tên chủ tài khoản (không dấu, in hoa)<input name="bank_account_name" id="bank_name" value="<?= $g('bank_account_name') ?>"></label></div>
+    <label>Số tài khoản<input name="bank_account" id="bank_account" inputmode="numeric" value="<?= $g('bank_account') ?: '0123456789' ?>"></label>
+    <label>Tên chủ tài khoản (không dấu, in hoa)<input name="bank_account_name" id="bank_name" value="<?= $g('bank_account_name') ?: 'Nguyen Van A'?>"></label></div>
     <div class="center"><img id="qrPreview" alt="Xem trước VietQR" width="220" hidden><p class="muted" id="qrHint">Nhập số tài khoản để xem trước mã QR</p></div></div>
   <div class="row full"><button class="btn primary">Lưu cấu hình</button></div>
 </form>
