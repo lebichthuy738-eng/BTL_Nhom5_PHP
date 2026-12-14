@@ -3,7 +3,7 @@
 <div class="head purchase-page-head"><h2>📥 Lập phiếu nhập hàng</h2><a class="btn" href="<?= url('purchases/index') ?>">← Quay lại</a></div>
 <form method="post" action="<?= url('purchases/store') ?>" class="card purchase-form" id="purchaseForm" data-lookup="<?= url('products/lookup') ?>" data-prefill="<?= e($prefill ?? '') ?>"><?= csrf_field() ?>
   <div class="form cols purchase-meta">
-    <label><span class="required-mark">*</span> Nhà cung cấp<select name="supplier_id" required><option value="">-- Chọn nhà cung cấp --</option><?php foreach ($suppliers as $s): ?><option value="<?= $s['id'] ?>"><?= e($s['name']) ?></option><?php endforeach; ?></select></label>
+    <label><span class="purchase-required-label"><span class="required-mark">*</span> Nhà cung cấp</span><select name="supplier_id" required><option value="">-- Chọn nhà cung cấp --</option><?php foreach ($suppliers as $s): ?><option value="<?= $s['id'] ?>"><?= e($s['name']) ?></option><?php endforeach; ?></select></label>
     <label>Ghi chú<input name="note" placeholder="Ghi chú phiếu nhập..."></label>
   </div>
 
