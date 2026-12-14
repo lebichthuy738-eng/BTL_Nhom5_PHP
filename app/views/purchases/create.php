@@ -3,7 +3,7 @@
 <div class="head purchase-page-head"><h2>📥 Lập phiếu nhập hàng</h2><a class="btn" href="<?= url('purchases/index') ?>">← Quay lại</a></div>
 <form method="post" action="<?= url('purchases/store') ?>" class="card purchase-form" id="purchaseForm" data-lookup="<?= url('products/lookup') ?>" data-prefill="<?= e($prefill ?? '') ?>"><?= csrf_field() ?>
   <div class="form cols purchase-meta">
-    <label>Nhà cung cấp <span class="required-mark">*</span><select name="supplier_id" required><option value="">-- Chọn nhà cung cấp --</option><?php foreach ($suppliers as $s): ?><option value="<?= $s['id'] ?>"><?= e($s['name']) ?></option><?php endforeach; ?></select></label>
+    <label><span class="required-mark">*</span> Nhà cung cấp<select name="supplier_id" required><option value="">-- Chọn nhà cung cấp --</option><?php foreach ($suppliers as $s): ?><option value="<?= $s['id'] ?>"><?= e($s['name']) ?></option><?php endforeach; ?></select></label>
     <label>Ghi chú<input name="note" placeholder="Ghi chú phiếu nhập..."></label>
   </div>
 
@@ -16,7 +16,7 @@
 
   <section class="purchase-lines" aria-labelledby="linesHeading">
     <h3 id="linesHeading">Danh sách sản phẩm nhập</h3>
-    <div class="scroll purchase-table-scroll"><table class="table purchase-table" id="lines"><thead><tr><th>Mã vạch</th><th>Sản phẩm</th><th>SL nhập</th><th>Giá nhập</th><th>Giá bán</th><th>Hạn sử dụng</th><th><span class="sr-only">Thao tác</span></th></tr></thead><tbody>
+    <div class="scroll purchase-table-scroll"><table class="table purchase-table" id="lines"><thead><tr><th>Mã vạch</th><th>Sản phẩm</th><th>SL nhập</th><th>Giá nhập</th><th>Giá bán</th><th>Hạn sử dụng <span class="required-mark">*</span></th><th><span class="sr-only">Thao tác</span></th></tr></thead><tbody>
       <tr class="purchase-empty"><td colspan="7">Chưa có sản phẩm. Quét mã vạch để bắt đầu.</td></tr>
     </tbody></table></div>
   </section>

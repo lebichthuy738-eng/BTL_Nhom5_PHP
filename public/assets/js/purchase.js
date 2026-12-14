@@ -37,6 +37,7 @@
       var qty = parseFloat(tr.querySelector('.q').value);
       var cost = parseFloat(tr.querySelector('.c').value);
       if (!Number.isFinite(qty) || qty <= 0 || !Number.isFinite(cost) || cost < 0) valid = false;
+      if (!tr.querySelector('[name$="[expiry]"]').value) valid = false;
       total += (Number.isFinite(qty) ? qty : 0) * (Number.isFinite(cost) ? cost : 0);
     });
     document.getElementById('grand').textContent = Math.round(total).toLocaleString('vi-VN') + ' đ';
@@ -62,7 +63,7 @@
       '<td><input class="q" type="number" step="any" min="0.01" name="items[' + i + '][qty]" value="1" required aria-label="Số lượng nhập"></td>' +
       '<td><input class="c" type="number" step="any" min="0" name="items[' + i + '][cost]" value="' + (product ? esc(product.cost_price) : '0') + '" required aria-label="Giá nhập"></td>' +
       '<td><input type="number" step="any" min="0" name="items[' + i + '][sell]" value="' + (product ? esc(product.sell_price) : '0') + '" aria-label="Giá bán"></td>' +
-      '<td><input type="date" name="items[' + i + '][expiry]" aria-label="Hạn sử dụng"></td>' +
+      '<td><input type="date" name="items[' + i + '][expiry]" required aria-label="Hạn sử dụng"></td>' +
       '<td><button type="button" class="purchase-remove" aria-label="Xóa sản phẩm">×</button></td>';
 
     tr.querySelector('.purchase-remove').addEventListener('click', function () {

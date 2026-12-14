@@ -6,10 +6,10 @@
     <label>Ghi chú<input name="note" value="<?= e($o['note']) ?>"></label>
   </div>
   <p class="muted">Đổi số lượng sẽ tự cộng/trừ phần chênh lệch vào tồn kho và ghi vào lịch sử kho. Không thể thêm/bớt dòng sản phẩm; muốn vậy hãy hủy phiếu và lập phiếu mới.</p>
-  <div class="scroll"><table class="table"><thead><tr><th>Sản phẩm</th><th>Số lượng</th><th>Giá nhập</th><th>HSD</th></tr></thead><tbody>
+  <div class="scroll"><table class="table"><thead><tr><th>Sản phẩm</th><th>Số lượng</th><th>Giá nhập</th><th>HSD <span class="required-mark">*</span></th></tr></thead><tbody>
   <?php foreach ($items as $i): ?><tr><td><?= e($i['name']) ?> <small class="muted">(<?= e($i['barcode']) ?>)</small></td>
     <td><input type="number" step="any" min="0.01" name="lines[<?= $i['id'] ?>][qty]" value="<?= e($i['quantity']) ?>" required></td>
     <td><input type="number" step="any" min="0" name="lines[<?= $i['id'] ?>][cost]" value="<?= e($i['cost_price']) ?>" required></td>
-    <td><input type="date" name="lines[<?= $i['id'] ?>][expiry]" value="<?= e($i['expiry_date']) ?>"></td></tr><?php endforeach; ?></tbody></table></div>
+    <td><input type="date" name="lines[<?= $i['id'] ?>][expiry]" value="<?= e($i['expiry_date']) ?>" required></td></tr><?php endforeach; ?></tbody></table></div>
   <div class="row"><button class="btn primary">Lưu thay đổi</button><a class="btn" href="<?= url('purchases/view', ['id' => $o['id']]) ?>">Hủy</a></div>
 </form>

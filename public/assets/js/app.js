@@ -213,7 +213,23 @@
     nextBtn.setAttribute('data-pagination-next', 'true');
     nextBtn.textContent = 'Sau';
 
+    var pageJump = document.createElement('div');
+    pageJump.className = 'pagination-jump';
+    var pageTotal = document.createElement('span');
+    pageTotal.className = 'pagination-page-total';
+
+    var pageInput = document.createElement('input');
+    pageInput.type = 'number';
+    pageInput.className = 'pagination-page-input';
+    pageInput.min = '1';
+    pageInput.step = '1';
+    pageInput.required = true;
+    pageInput.setAttribute('aria-label', 'Số trang');
+    pageJump.appendChild(pageInput);
+    pageJump.appendChild(pageTotal);
+
     controls.appendChild(prevBtn);
+    controls.appendChild(pageJump);
     controls.appendChild(nextBtn);
     bar.appendChild(info);
     bar.appendChild(controls);
@@ -357,6 +373,9 @@
       info.textContent =
         'Đang hiển thị ' + (startIndex + 1) + '–' + endIndex +
         ' trên tổng số ' + totalItems + ' bản ghi | Trang ' + currentPage + '/' + totalPages;
+      pageInput.max = String(totalPages);
+      pageInput.value = String(currentPage);
+      pageTotal.textContent = '/ ' + totalPages;
       bar.hidden = false;
 
       if (totalPages <= 1) {
@@ -381,6 +400,21 @@
     nextBtn.addEventListener('click', function () {
       var totalPages = Math.ceil(getDataRows().length / pageSize);
       if (currentPage < totalPages) render(currentPage + 1, 'push');
+    });
+
+    function goToInputPage() {
+      if (!pageInput.checkValidity()) {
+        pageInput.reportValidity();
+        return;
+      }
+      render(parseInt(pageInput.value, 10), 'push');
+    }
+
+    pageInput.addEventListener('keydown', function (event) {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        goToInputPage();
+      }
     });
 
     window.addEventListener('popstate', function () {
@@ -439,12 +473,21 @@
     'suppliers/index': {
       filterNames: ['q', 'status'],
       emptyText: 'Không có nhà cung cấp phù hợp'
-    },
-    'sales/history': {
-      filterNames: ['from', 'to', 'q'],
-      emptyText: 'Không có đơn hàng'
     }
   };
+
+  var PAGINATED_LIST_ROUTES = [
+    'alerts/index',
+    'categories/index',
+    'dashboard/index',
+    'products/index',
+    'purchases/index',
+    'reports/index',
+    'stock/detail',
+    'stock/index',
+    'suppliers/index',
+    'users/index'
+  ];
 
   function initModuleListPagination() {
     var params = new URLSearchParams(window.location.search);
@@ -452,42 +495,59 @@
     var config = route && Object.prototype.hasOwnProperty.call(PAGINATED_ROUTES, route)
       ? PAGINATED_ROUTES[route]
       : null;
-    if (!config) return;
+    if (config) {
+      var routeInput = document.querySelector('.content .card form.filters input[name="r"][value="' + route + '"]');
+      var filterForm = routeInput ? routeInput.closest('form.filters') : null;
+      var card = filterForm ? filterForm.closest('.card') : null;
+      var scrollWrap = card ? card.querySelector('.scroll') : null;
+      var table = scrollWrap ? scrollWrap.querySelector('table.table') : null;
+      if (filterForm && table) {
+        createTablePagination({
+          table: table,
+          insertAfter: filterForm,
+          pageSize: 10,
+          pageParam: 'page',
+          emptyText: config.emptyText,
+          clearFilterLabel: 'Xóa bộ lọc',
+          onClearFilters: function () {
+            var nextUrl = new URL(window.location.href);
+            var keysToClear = config.filterNames.concat(['page']);
+            var hasQueryState = keysToClear.some(function (key) {
+              return nextUrl.searchParams.has(key) && nextUrl.searchParams.get(key) !== '';
+            });
 
-    var routeInput = document.querySelector('.content .card form.filters input[name="r"][value="' + route + '"]');
-    var filterForm = routeInput ? routeInput.closest('form.filters') : null;
-    var card = filterForm ? filterForm.closest('.card') : null;
-    var scrollWrap = card ? card.querySelector('.scroll') : null;
-    var table = scrollWrap ? scrollWrap.querySelector('table.table') : null;
-    if (!filterForm || !table) return;
+            config.filterNames.forEach(function (name) {
+              var field = filterForm.querySelector('[name="' + name + '"]');
+              if (field) field.value = '';
+              nextUrl.searchParams.delete(name);
+            });
+            nextUrl.searchParams.delete('page');
 
-    createTablePagination({
-      table: table,
-      insertAfter: filterForm,
-      pageSize: 10,
-      pageParam: 'page',
-      emptyText: config.emptyText,
-      clearFilterLabel: 'Xóa bộ lọc',
-      onClearFilters: function () {
-        var nextUrl = new URL(window.location.href);
-        var keysToClear = config.filterNames.concat(['page']);
-        var hasQueryState = keysToClear.some(function (key) {
-          return nextUrl.searchParams.has(key) && nextUrl.searchParams.get(key) !== '';
+            if (hasQueryState) {
+              window.location.assign(nextUrl.toString());
+            } else if (table._redmartPagination) {
+              table._redmartPagination.refresh(1);
+            }
+          }
         });
-
-        config.filterNames.forEach(function (name) {
-          var field = filterForm.querySelector('[name="' + name + '"]');
-          if (field) field.value = '';
-          nextUrl.searchParams.delete(name);
-        });
-        nextUrl.searchParams.delete('page');
-
-        if (hasQueryState) {
-          window.location.assign(nextUrl.toString());
-        } else if (table._redmartPagination) {
-          table._redmartPagination.refresh(1);
-        }
       }
+    }
+
+    if (!route || PAGINATED_LIST_ROUTES.indexOf(route) === -1) return;
+
+    document.querySelectorAll('.content table.table').forEach(function (table) {
+      if (table.dataset.paginationInit === 'true') return;
+      var emptyText = 'Không có dữ liệu phù hợp';
+      var card = table.closest('.card');
+      var heading = card ? card.querySelector('h3') : null;
+      var insertAfter = heading || null;
+      createTablePagination({
+        table: table,
+        insertAfter: insertAfter,
+        pageSize: 10,
+        pageParam: 'page',
+        emptyText: emptyText
+      });
     });
   }
 

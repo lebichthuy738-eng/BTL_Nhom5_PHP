@@ -37,14 +37,46 @@ class PurchasesController extends Controller
         $supplier = (int) post('supplier_id');
         if (!$supplier) { flash('Vui lòng chọn nhà cung cấp', 'error'); redirect('purchases/create'); }
 
+        $submittedItems = $_POST['items'] ?? [];
+        if (!is_array($submittedItems)) {
+            flash('Danh sách sản phẩm nhập không hợp lệ', 'error');
+            redirect('purchases/create');
+        }
+        $validatedItems = [];
+        foreach ($submittedItems as $it) {
+            if (!is_array($it)) {
+                flash('Thông tin sản phẩm nhập không hợp lệ', 'error');
+                redirect('purchases/create');
+            }
+            $pid = (int) ($it['product_id'] ?? 0);
+            $barcode = trim((string) ($it['barcode'] ?? ''));
+            if ($barcode === '' && !$pid) continue;
+
+            $qty = (float) ($it['qty'] ?? 0);
+            $cost = (float) ($it['cost'] ?? 0);
+            $expiry = trim((string) ($it['expiry'] ?? ''));
+            if ($qty <= 0 || $cost < 0) {
+                flash('Mỗi dòng cần có số lượng > 0 và giá nhập hợp lệ', 'error');
+                redirect('purchases/create');
+            }
+            if (!$this->isValidExpiry($expiry)) {
+                flash('Vui lòng nhập hạn sử dụng hợp lệ cho mọi sản phẩm', 'error');
+                redirect('purchases/create');
+            }
+            $it['product_id'] = $pid;
+            $it['barcode'] = $barcode;
+            $it['qty'] = $qty;
+            $it['cost'] = $cost;
+            $it['expiry'] = $expiry;
+            $validatedItems[] = $it;
+        }
+
         $lines = [];
-        foreach (($_POST['items'] ?? []) as $it) {
+        foreach ($validatedItems as $it) {
             $pid = (int) ($it['product_id'] ?? 0);
             $barcode = trim($it['barcode'] ?? '');
             $qty = (float) ($it['qty'] ?? 0);
             $cost = (float) ($it['cost'] ?? 0);
-            if ($barcode === '' && !$pid) continue;
-            if ($qty <= 0 || $cost < 0) { flash('Mỗi dòng cần có số lượng > 0 và giá nhập hợp lệ', 'error'); redirect('purchases/create'); }
 
             if (!$pid) {   // sản phẩm chưa tồn tại -> tạo mới ngay trong phiếu
                 $existing = Product::findByBarcode($barcode);
@@ -90,7 +122,12 @@ class PurchasesController extends Controller
         foreach (($_POST['lines'] ?? []) as $itemId => $l) {
             $qty = (float) ($l['qty'] ?? 0); $cost = (float) ($l['cost'] ?? 0);
             if ($qty <= 0 || $cost < 0) { flash('Số lượng phải > 0 và giá nhập không âm', 'error'); redirect('purchases/edit', ['id' => $id]); }
-            $lines[(int) $itemId] = ['qty' => $qty, 'cost' => $cost, 'expiry' => trim($l['expiry'] ?? '')];
+            $expiry = trim($l['expiry'] ?? '');
+            if (!$this->isValidExpiry($expiry)) {
+                flash('Vui lòng nhập hạn sử dụng hợp lệ cho mọi sản phẩm', 'error');
+                redirect('purchases/edit', ['id' => $id]);
+            }
+            $lines[(int) $itemId] = ['qty' => $qty, 'cost' => $cost, 'expiry' => $expiry];
         }
         try {
             Purchase::update($id, (int) post('supplier_id'), post('note'), $lines);
@@ -116,5 +153,11 @@ class PurchasesController extends Controller
             flash($e->getMessage(), 'error');
         }
         redirect('purchases/view', ['id' => $id]);
+    }
+
+    private function isValidExpiry(string $expiry): bool
+    {
+        $date = DateTime::createFromFormat('!Y-m-d', $expiry);
+        return $date !== false && $date->format('Y-m-d') === $expiry;
     }
 }

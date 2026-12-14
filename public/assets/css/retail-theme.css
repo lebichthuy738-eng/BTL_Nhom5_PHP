@@ -66,6 +66,9 @@ button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
 .pagination-controls { display: flex; align-items: center; gap: 8px; }
 .pagination-bar .pagination-btn { min-height: 36px; padding: 6px 14px; font-size: 13px; }
 .pagination-bar .pagination-btn:disabled { cursor: not-allowed; opacity: .5; box-shadow: none; }
+.pagination-jump { display: inline-flex; align-items: center; gap: 5px; color: var(--muted); font-size: 13px; white-space: nowrap; }
+.pagination-page-input { width: 58px; min-height: 36px; padding: 5px 7px; border: 1px solid var(--line); border-radius: 7px; background: #fff; color: var(--ink); text-align: center; }
+.pagination-page-input:focus { outline: 2px solid var(--pri); outline-offset: 1px; }
 .pagination-row-hidden { display: none; }
 .pagination-empty-box { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 8px 0; }
 .pagination-empty-text { margin: 0; color: var(--muted); font-weight: 500; }
