@@ -31,6 +31,7 @@ CREATE TABLE `categories` (
   `id` int(11) NOT NULL,
   `name` varchar(100) NOT NULL,
   `description` text DEFAULT NULL,
+  `active` tinyint(1) NOT NULL DEFAULT 1,
   `created_at` datetime NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -38,16 +39,16 @@ CREATE TABLE `categories` (
 -- Đang đổ dữ liệu cho bảng `categories`
 --
 
-INSERT INTO `categories` (`id`, `name`, `description`, `created_at`) VALUES
-(1, 'Đồ uống', 'Nước ngọt, nước suối, trà, bia', '2026-09-12 09:01:00'),
-(2, 'Mì & Thực phẩm khô', 'Mì gói, gạo, miến, dầu ăn', '2026-09-12 09:02:00'),
-(3, 'Gia vị', 'Muối, đường, nước mắm, hạt nêm', '2026-09-12 09:03:00'),
-(4, 'Đồ dùng gia đình', 'Bột giặt, nước rửa chén, nước lau sàn, khăn giấy', '2026-09-12 09:04:00'),
-(5, 'Bánh kẹo', 'Bánh quy, bánh ngọt, kẹo', '2026-09-12 09:05:00'),
-(6, 'Sữa & Sản phẩm từ sữa', 'Sữa tươi, sữa chua, sữa đặc', '2026-09-12 09:06:00'),
-(7, 'Chăm sóc cá nhân', 'Dầu gội, kem đánh răng', '2026-09-12 09:07:00'),
-(8, 'Văn phòng phẩm', 'Bút, vở, băng dính (chưa có sản phẩm)', '2026-09-12 09:08:00'),
-(9, 'Thực phẩm tươi', 'Trứng, rau củ, thực phẩm tươi sống', '2026-09-12 09:09:00');
+INSERT INTO `categories` (`id`, `name`, `description`, `active`, `created_at`) VALUES
+(1, 'Đồ uống', 'Nước ngọt, nước suối, trà, bia', 1, '2026-09-12 09:01:00'),
+(2, 'Mì & Thực phẩm khô', 'Mì gói, gạo, miến, dầu ăn', 1, '2026-09-12 09:02:00'),
+(3, 'Gia vị', 'Muối, đường, nước mắm, hạt nêm', 1, '2026-09-12 09:03:00'),
+(4, 'Đồ dùng gia đình', 'Bột giặt, nước rửa chén, nước lau sàn, khăn giấy', 1, '2026-09-12 09:04:00'),
+(5, 'Bánh kẹo', 'Bánh quy, bánh ngọt, kẹo', 1, '2026-09-12 09:05:00'),
+(6, 'Sữa & Sản phẩm từ sữa', 'Sữa tươi, sữa chua, sữa đặc', 1, '2026-09-12 09:06:00'),
+(7, 'Chăm sóc cá nhân', 'Dầu gội, kem đánh răng', 1, '2026-09-12 09:07:00'),
+(8, 'Văn phòng phẩm', 'Bút, vở, băng dính (chưa có sản phẩm)', 1, '2026-09-12 09:08:00'),
+(9, 'Thực phẩm tươi', 'Trứng, rau củ, thực phẩm tươi sống', 1, '2026-09-12 09:09:00');
 
 -- --------------------------------------------------------
 
@@ -4776,6 +4777,7 @@ CREATE TABLE `users` (
   `security_question` varchar(255) DEFAULT NULL,
   `security_answer` varchar(255) DEFAULT NULL,
   `active` tinyint(1) NOT NULL DEFAULT 1,
+  `avatar_path` varchar(255) DEFAULT NULL,
   `created_at` datetime NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -4783,11 +4785,11 @@ CREATE TABLE `users` (
 -- Đang đổ dữ liệu cho bảng `users`
 --
 
-INSERT INTO `users` (`id`, `name`, `username`, `password`, `role`, `phone`, `email`, `recovery_pin`, `security_question`, `security_answer`, `active`, `created_at`) VALUES
-(1, 'Nguyễn Văn Hải', 'admin', '$2y$10$BTxkenBFtQfPaAzv7vp0YOtLz0vPjOpeMfCI/XGAAiHtuaA3TJEES', 'admin', '0904567123', 'hainv@gmail.com', '$2y$10$Q.J4l.CSZNDz1WGl8.Eo1.WePN9ZLD1.WsPR/8mDXTX9k.Yod1rla', 'Email của bạn là gì?', '$2y$10$atbi.PM1R1qNKVm.W06HD.TzYJ/3m.Ge5nQ1P12VZFubbzobrPFba', 1, '2026-09-12 08:00:00'),
-(2, 'Phạm Thị Hương', 'cashier', '$2y$10$m1BHOUHxzRlbDoFv4UWvPezCdh.wGRCwRpKyU4KkDNzFQh2JxJG7G', 'cashier', '0978123456', 'huongpt.redmart@gmail.com', '$2y$10$Q.J4l.CSZNDz1WGl8.Eo1.WePN9ZLD1.WsPR/8mDXTX9k.Yod1rla', 'Email của bạn là gì?', '$2y$10$L.jeYSVtpKaVRBn1LfnkveJHK8d.6kLxgx2sUwd6FEQXWIbJl9NF6', 1, '2026-09-12 08:30:00'),
-(3, 'Đỗ Minh Quân', 'cashier2', '$2y$10$m1BHOUHxzRlbDoFv4UWvPezCdh.wGRCwRpKyU4KkDNzFQh2JxJG7G', 'cashier', '0967234567', 'quandm.redmart@gmail.com', '$2y$10$Q.J4l.CSZNDz1WGl8.Eo1.WePN9ZLD1.WsPR/8mDXTX9k.Yod1rla', 'Email của bạn là gì?', '$2y$10$JFVLrt3iaRRijQg49fZ/xuY4j8q2UScDx7dbzVsFb.EtYtRdokQLe', 1, '2026-11-10 09:00:00'),
-(4, 'Vũ Thị Ngọc', 'cashier3', '$2y$10$m1BHOUHxzRlbDoFv4UWvPezCdh.wGRCwRpKyU4KkDNzFQh2JxJG7G', 'cashier', '0356345678', 'ngocvt.redmart@gmail.com', '$2y$10$Q.J4l.CSZNDz1WGl8.Eo1.WePN9ZLD1.WsPR/8mDXTX9k.Yod1rla', 'Email của bạn là gì?', '$2y$10$kMZ6wmE3HQI9LYUGFDA3oObNKzdqe/i9uCkEe2ljUoI8sfE7.sLny', 0, '2026-09-12 08:45:00');
+INSERT INTO `users` (`id`, `name`, `username`, `password`, `role`, `phone`, `email`, `recovery_pin`, `security_question`, `security_answer`, `active`, `avatar_path`, `created_at`) VALUES
+(1, 'Nguyễn Văn Hải', 'admin', '$2y$10$BTxkenBFtQfPaAzv7vp0YOtLz0vPjOpeMfCI/XGAAiHtuaA3TJEES', 'admin', '0904567123', 'hainv@gmail.com', '$2y$10$Q.J4l.CSZNDz1WGl8.Eo1.WePN9ZLD1.WsPR/8mDXTX9k.Yod1rla', 'Email của bạn là gì?', '$2y$10$atbi.PM1R1qNKVm.W06HD.TzYJ/3m.Ge5nQ1P12VZFubbzobrPFba', 1, NULL, '2026-09-12 08:00:00'),
+(2, 'Phạm Thị Hương', 'cashier', '$2y$10$m1BHOUHxzRlbDoFv4UWvPezCdh.wGRCwRpKyU4KkDNzFQh2JxJG7G', 'cashier', '0978123456', 'huongpt.redmart@gmail.com', '$2y$10$Q.J4l.CSZNDz1WGl8.Eo1.WePN9ZLD1.WsPR/8mDXTX9k.Yod1rla', 'Email của bạn là gì?', '$2y$10$L.jeYSVtpKaVRBn1LfnkveJHK8d.6kLxgx2sUwd6FEQXWIbJl9NF6', 1, NULL, '2026-09-12 08:30:00'),
+(3, 'Đỗ Minh Quân', 'cashier2', '$2y$10$m1BHOUHxzRlbDoFv4UWvPezCdh.wGRCwRpKyU4KkDNzFQh2JxJG7G', 'cashier', '0967234567', 'quandm.redmart@gmail.com', '$2y$10$Q.J4l.CSZNDz1WGl8.Eo1.WePN9ZLD1.WsPR/8mDXTX9k.Yod1rla', 'Email của bạn là gì?', '$2y$10$JFVLrt3iaRRijQg49fZ/xuY4j8q2UScDx7dbzVsFb.EtYtRdokQLe', 1, NULL, '2026-11-10 09:00:00'),
+(4, 'Vũ Thị Ngọc', 'cashier3', '$2y$10$m1BHOUHxzRlbDoFv4UWvPezCdh.wGRCwRpKyU4KkDNzFQh2JxJG7G', 'cashier', '0356345678', 'ngocvt.redmart@gmail.com', '$2y$10$Q.J4l.CSZNDz1WGl8.Eo1.WePN9ZLD1.WsPR/8mDXTX9k.Yod1rla', 'Email của bạn là gì?', '$2y$10$kMZ6wmE3HQI9LYUGFDA3oObNKzdqe/i9uCkEe2ljUoI8sfE7.sLny', 0, NULL, '2026-09-12 08:45:00');
 
 --
 -- Chỉ mục cho các bảng đã đổ
