@@ -76,10 +76,17 @@ $methods = ['cash' => 'Tiền mặt', 'transfer' => 'VietQR'];
     </tbody>
   </table></div>
   <?php if ($pages > 1): ?>
-    <nav class="row" aria-label="Phân trang đơn hàng">
-      <?php if ($page > 1): ?><a class="btn" href="<?= e(url('sales/history', $filters + ['page' => $page - 1])) ?>">Trước</a><?php endif; ?>
-      <span>Trang <?= $page ?> / <?= $pages ?></span>
-      <?php if ($page < $pages): ?><a class="btn" href="<?= e(url('sales/history', $filters + ['page' => $page + 1])) ?>">Sau</a><?php endif; ?>
+    <nav class="pagination-controls" aria-label="Phân trang đơn hàng">
+      <?php if ($page > 1): ?><a class="btn pagination-btn" href="<?= e(url('sales/history', $filters + ['page' => $page - 1])) ?>">Trước</a><?php else: ?><button class="btn pagination-btn" type="button" disabled>Trước</button><?php endif; ?>
+      <form class="pagination-jump" method="get" action="<?= e(url('sales/history')) ?>">
+        <input type="hidden" name="from" value="<?= e($filters['from']) ?>">
+        <input type="hidden" name="to" value="<?= e($filters['to']) ?>">
+        <input type="hidden" name="q" value="<?= e($filters['q']) ?>">
+        <input type="hidden" name="method" value="<?= e($filters['method']) ?>">
+        <input type="number" class="pagination-page-input" name="page" min="1" max="<?= (int) $pages ?>" step="1" value="<?= (int) $page ?>" required aria-label="Số trang">
+        <span class="pagination-page-total">/ <?= (int) $pages ?></span>
+      </form>
+      <?php if ($page < $pages): ?><a class="btn pagination-btn" href="<?= e(url('sales/history', $filters + ['page' => $page + 1])) ?>">Sau</a><?php else: ?><button class="btn pagination-btn" type="button" disabled>Sau</button><?php endif; ?>
     </nav>
   <?php endif; ?>
 </div>

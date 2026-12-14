@@ -481,8 +481,11 @@
     'categories/index',
     'dashboard/index',
     'products/index',
+    'purchases/edit',
     'purchases/index',
+    'purchases/view',
     'reports/index',
+    'sales/detail',
     'stock/detail',
     'stock/index',
     'suppliers/index',
@@ -535,7 +538,7 @@
 
     if (!route || PAGINATED_LIST_ROUTES.indexOf(route) === -1) return;
 
-    document.querySelectorAll('.content table.table').forEach(function (table) {
+    document.querySelectorAll('.content table.table').forEach(function (table, index) {
       if (table.dataset.paginationInit === 'true') return;
       var emptyText = 'Không có dữ liệu phù hợp';
       var card = table.closest('.card');
@@ -545,7 +548,7 @@
         table: table,
         insertAfter: insertAfter,
         pageSize: 10,
-        pageParam: 'page',
+        pageParam: index === 0 ? 'page' : 'page' + (index + 1),
         emptyText: emptyText
       });
     });
