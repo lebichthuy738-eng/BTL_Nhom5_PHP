@@ -92,9 +92,14 @@ class PurchasesController extends Controller
                 } elseif (trim($it['new_name'] ?? '') === '') {
                     flash("Mã vạch $barcode chưa có trong hệ thống, hãy nhập tên sản phẩm mới", 'error'); redirect('purchases/create');
                 } else {
+                    $newName = trim($it['new_name']);
+                    if (Product::nameTaken($newName)) {
+                        flash('Tên sản phẩm đã tồn tại. Hãy quét mã vạch của sản phẩm đó.', 'error');
+                        redirect('purchases/create');
+                    }
                     $pid = Product::save(0, [
                         'category_id' => (int) ($it['new_category'] ?? 0), 'supplier_id' => $supplier, 'barcode' => $barcode,
-                        'name' => trim($it['new_name']), 'unit' => trim($it['new_unit'] ?? '') ?: 'cái',
+                        'name' => $newName, 'unit' => trim($it['new_unit'] ?? '') ?: 'cái',
                         'cost_price' => $cost, 'sell_price' => (float) ($it['sell'] ?? 0), 'stock' => 0,
                         'min_stock' => (float) Setting::get('low_stock_threshold', '5'),
                         'expiry_date' => $it['expiry'] ?? '', 'active' => 1,

@@ -39,6 +39,11 @@ class Product
         return (bool) Database::value('SELECT COUNT(*) FROM products WHERE barcode=? AND id<>?', [trim($code), $exceptId]);
     }
 
+    public static function nameTaken(string $name, int $exceptId = 0): bool
+    {
+        return (bool) Database::value('SELECT COUNT(*) FROM products WHERE LOWER(name)=LOWER(?) AND id<>?', [trim($name), $exceptId]);
+    }
+
     /** Sinh mã vạch nội bộ 13 số chuẩn EAN-13 tiền tố 200 (chưa tồn tại trong CSDL). */
     public static function generateBarcode(): string
     {
@@ -88,6 +93,7 @@ class Product
         $name = trim((string) ($raw['name'] ?? ''));
         if ($name === '') return 'Vui lòng nhập tên sản phẩm';
         if (mb_strlen($name) > self::MAX_NAME) return 'Tên sản phẩm không được vượt quá ' . self::MAX_NAME . ' ký tự';
+        if (self::nameTaken($name, $id)) return 'Tên sản phẩm đã tồn tại';
 
         $unit = trim((string) ($raw['unit'] ?? '')) ?: 'cái';
         if (mb_strlen($unit) > self::MAX_UNIT) return 'Đơn vị tính không được vượt quá ' . self::MAX_UNIT . ' ký tự';
