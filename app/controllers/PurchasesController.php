@@ -50,7 +50,14 @@ class PurchasesController extends Controller
             }
             $pid = (int) ($it['product_id'] ?? 0);
             $barcode = trim((string) ($it['barcode'] ?? ''));
-            if ($barcode === '' && !$pid) continue;
+            if ($barcode === '' && !$pid) {
+                flash('Mỗi dòng nhập phải có sản phẩm hợp lệ', 'error');
+                redirect('purchases/create');
+            }
+            if ($pid && !Product::find($pid)) {
+                flash('Không tìm thấy sản phẩm trong dòng nhập', 'error');
+                redirect('purchases/create');
+            }
 
             $qty = (float) ($it['qty'] ?? 0);
             $cost = (float) ($it['cost'] ?? 0);

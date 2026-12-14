@@ -36,7 +36,9 @@
     rows().forEach(function (tr) {
       var qty = parseFloat(tr.querySelector('.q').value);
       var cost = parseFloat(tr.querySelector('.c').value);
+      var newProductName = tr.querySelector('.new-product-name');
       if (!Number.isFinite(qty) || qty <= 0 || !Number.isFinite(cost) || cost < 0) valid = false;
+      if (!tr.dataset.productId && !(tr.dataset.barcode && newProductName && newProductName.value.trim())) valid = false;
       if (!tr.querySelector('[name$="[expiry]"]').value) valid = false;
       total += (Number.isFinite(qty) ? qty : 0) * (Number.isFinite(cost) ? cost : 0);
     });
