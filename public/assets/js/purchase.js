@@ -99,7 +99,7 @@
     addRow(code, product);
     status(scanStatus, product
       ? 'Đã thêm ' + product.name + ' vào phiếu.'
-      : 'Không tìm thấy mã vạch trong danh mục. Nếu nghiệp vụ cho phép tạo mới, hãy nhập tên sản phẩm trước khi lưu.', product ? 'success' : 'warning');
+      : 'Không tìm thấy mã vạch trong danh mục. Nếu đây là sản phẩm mới hãy thêm mới sản phẩm ngay bên dưới', product ? 'success' : 'warning');
   }
 
   function lookup(code) {
