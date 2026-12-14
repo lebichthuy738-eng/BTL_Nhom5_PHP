@@ -11,8 +11,8 @@
       <label>Họ tên *<input name="name" required value="<?= e($edit['name'] ?? '') ?>"></label>
       <label>Tên đăng nhập *<input name="username" <?= $isEdit ? 'readonly' : 'required' ?> value="<?= e($edit['username'] ?? '') ?>"></label>
       <label>Mật khẩu <?= $isEdit ? '(để trống nếu không đổi)' : '*' ?><input type="password" name="password" minlength="6" <?= $isEdit ? '' : 'required' ?>></label>
-      <label>Số điện thoại<input name="phone" value="<?= e($edit['phone'] ?? '') ?>"></label>
-      <label>Email<input type="email" name="email" value="<?= e($edit['email'] ?? '') ?>"></label>
+      <label>Số điện thoại <?= $isEdit ? '' : '*' ?><input name="phone" <?= $isEdit ? '' : 'required' ?> value="<?= e($edit['phone'] ?? '') ?>"></label>
+      <label>Email <?= $isEdit ? '' : '*' ?><input type="email" name="email" <?= $isEdit ? '' : 'required' ?> value="<?= e($edit['email'] ?? '') ?>"></label>
       <label>Câu hỏi bảo mật *<input name="question" required value="<?= e($edit['security_question'] ?? '') ?>" placeholder="Ví dụ: Bạn sinh ra ở thành phố nào?"></label>
       <label>Câu trả lời bảo mật <?= $isEdit ? '(để trống nếu không đổi)' : '*' ?><input name="answer" autocomplete="off" <?= $isEdit ? '' : 'required' ?>></label>
       <p class="muted">Khôi phục tài khoản cần câu trả lời bảo mật và mã PIN 6 số.</p>

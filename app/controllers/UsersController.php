@@ -34,6 +34,14 @@ class UsersController extends Controller
             flash('Vui lòng thiết lập câu hỏi và câu trả lời bảo mật', 'error');
             redirect('users/index', $id ? ['id' => $id] : []);
         }
+        if (!$id && ($d['phone'] === '' || $d['email'] === '')) {
+            flash('Vui lòng nhập số điện thoại và email nhân viên', 'error');
+            redirect('users/index');
+        }
+        if (!$id && !filter_var($d['email'], FILTER_VALIDATE_EMAIL)) {
+            flash('Địa chỉ email không hợp lệ', 'error');
+            redirect('users/index');
+        }
 
         $oldUser = $id ? User::find($id) : null;
         if ($id && !$oldUser) {

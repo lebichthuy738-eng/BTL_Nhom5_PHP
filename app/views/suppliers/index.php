@@ -10,10 +10,10 @@ $formOpen = !empty($edit);
   <form method="post" action="<?= url('suppliers/save') ?>" class="form cols"><?= csrf_field() ?>
     <input type="hidden" name="id" value="<?= $isEdit ? (int) $edit['id'] : 0 ?>">
     <label>Tên nhà cung cấp *<input name="name" required maxlength="<?= Supplier::MAX_NAME ?>" value="<?= e($edit['name'] ?? '') ?>"></label>
-    <label>Người liên hệ<input name="contact_person" maxlength="<?= Supplier::MAX_CONTACT ?>" value="<?= e($edit['contact_person'] ?? '') ?>"></label>
-    <label>Điện thoại<input name="phone" maxlength="<?= Supplier::MAX_PHONE ?>" placeholder="VD: 0901234567" value="<?= e($edit['phone'] ?? '') ?>"></label>
-    <label>Email<input type="email" name="email" maxlength="<?= Supplier::MAX_EMAIL ?>" value="<?= e($edit['email'] ?? '') ?>"></label>
-    <label>Địa chỉ<textarea name="address" rows="2"><?= e($edit['address'] ?? '') ?></textarea></label>
+    <label>Người liên hệ<?= !$isEdit ? ' *' : '' ?><input name="contact_person" maxlength="<?= Supplier::MAX_CONTACT ?>" <?= !$isEdit ? 'required' : '' ?> value="<?= e($edit['contact_person'] ?? '') ?>"></label>
+    <label>Điện thoại<?= !$isEdit ? ' *' : '' ?><input name="phone" maxlength="<?= Supplier::MAX_PHONE ?>" placeholder="VD: 0901234567" <?= !$isEdit ? 'required' : '' ?> value="<?= e($edit['phone'] ?? '') ?>"></label>
+    <label>Email<?= !$isEdit ? ' *' : '' ?><input type="email" name="email" maxlength="<?= Supplier::MAX_EMAIL ?>" <?= !$isEdit ? 'required' : '' ?> value="<?= e($edit['email'] ?? '') ?>"></label>
+    <label>Địa chỉ<?= !$isEdit ? ' *' : '' ?><textarea name="address" rows="2" <?= !$isEdit ? 'required' : '' ?>><?= e($edit['address'] ?? '') ?></textarea></label>
     <label>Ghi chú<textarea name="notes" rows="2"><?= e($edit['notes'] ?? '') ?></textarea></label>
     <label class="check"><input type="checkbox" name="active" value="1" <?= (!$formOpen || !empty($edit['active'])) ? 'checked' : '' ?>> Đang hoạt động</label>
     <div class="row full"><button class="btn primary">Lưu</button><?php if ($formOpen): ?><a class="btn" href="<?= url('suppliers/index') ?>">Hủy</a><?php endif; ?></div>

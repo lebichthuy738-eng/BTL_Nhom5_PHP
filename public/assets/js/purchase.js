@@ -36,9 +36,14 @@
     rows().forEach(function (tr) {
       var qty = parseFloat(tr.querySelector('.q').value);
       var cost = parseFloat(tr.querySelector('.c').value);
+      var sell = parseFloat(tr.querySelector('.s').value);
       var newProductName = tr.querySelector('.new-product-name');
-      if (!Number.isFinite(qty) || qty <= 0 || !Number.isFinite(cost) || cost < 0) valid = false;
-      if (!tr.dataset.productId && !(tr.dataset.barcode && newProductName && newProductName.value.trim())) valid = false;
+      var newProductCategory = tr.querySelector('.new-product-category');
+      var newProductUnit = tr.querySelector('.new-product-unit');
+      if (!Number.isFinite(qty) || qty <= 0 || !Number.isFinite(cost) || cost < 0 || !Number.isFinite(sell) || sell <= 0) valid = false;
+      if (!tr.dataset.barcode || (!tr.dataset.productId &&
+          !(newProductName && newProductName.value.trim() && newProductCategory && newProductCategory.value &&
+            newProductUnit && newProductUnit.value.trim()))) valid = false;
       if (!tr.querySelector('[name$="[expiry]"]').value) valid = false;
       total += (Number.isFinite(qty) ? qty : 0) * (Number.isFinite(cost) ? cost : 0);
     });
@@ -57,14 +62,14 @@
     var productCell = product
       ? esc(product.name) + ' <small class="muted">(tồn ' + esc(product.stock) + ' ' + esc(product.unit) + ')</small><input type="hidden" name="items[' + i + '][product_id]" value="' + esc(product.id) + '">'
       : '<span class="tag warn">Sản phẩm mới</span><input class="new-product-name" name="items[' + i + '][new_name]" placeholder="Tên sản phẩm *" aria-label="Tên sản phẩm mới" required>' +
-        '<select name="items[' + i + '][new_category]" aria-label="Danh mục"><option value="">Danh mục</option>' + cats + '</select><input name="items[' + i + '][new_unit]" placeholder="ĐVT" aria-label="Đơn vị tính" value="cái">';
+        '<select class="new-product-category" name="items[' + i + '][new_category]" aria-label="Danh mục" required><option value="">Danh mục *</option>' + cats + '</select><input class="new-product-unit" name="items[' + i + '][new_unit]" placeholder="ĐVT *" aria-label="Đơn vị tính" value="cái" required>';
 
     tr.innerHTML =
-      '<td class="barcode-cell"><input name="items[' + i + '][barcode]" value="' + esc(barcode) + '" readonly aria-label="Mã vạch"></td>' +
+      '<td class="barcode-cell"><input name="items[' + i + '][barcode]" value="' + esc(barcode) + '" readonly required aria-label="Mã vạch"></td>' +
       '<td class="product-cell">' + productCell + '</td>' +
       '<td><input class="q" type="number" step="any" min="0.01" name="items[' + i + '][qty]" value="1" required aria-label="Số lượng nhập"></td>' +
       '<td><input class="c" type="number" step="any" min="0" name="items[' + i + '][cost]" value="' + (product ? esc(product.cost_price) : '0') + '" required aria-label="Giá nhập"></td>' +
-      '<td><input type="number" step="any" min="0" name="items[' + i + '][sell]" value="' + (product ? esc(product.sell_price) : '0') + '" aria-label="Giá bán"></td>' +
+      '<td><input class="s" type="number" step="any" min="0.01" name="items[' + i + '][sell]" value="' + (product ? esc(product.sell_price) : '') + '" required aria-label="Giá bán"></td>' +
       '<td><input type="date" name="items[' + i + '][expiry]" required aria-label="Hạn sử dụng"></td>' +
       '<td><button type="button" class="purchase-remove" aria-label="Xóa sản phẩm">×</button></td>';
 

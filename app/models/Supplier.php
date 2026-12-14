@@ -63,11 +63,13 @@ class Supplier
         if (self::nameTaken($name, $id)) return 'Tên nhà cung cấp đã tồn tại';
 
         $contact = trim((string) ($d['contact_person'] ?? ''));
+        if ($id === 0 && $contact === '') return 'Vui lòng nhập người liên hệ';
         if ($contact !== '' && mb_strlen($contact) > self::MAX_CONTACT) {
             return 'Tên người liên hệ không được vượt quá ' . self::MAX_CONTACT . ' ký tự';
         }
 
         $phone = trim((string) ($d['phone'] ?? ''));
+        if ($id === 0 && $phone === '') return 'Vui lòng nhập số điện thoại';
         if ($phone !== '') {
             $cleanPhone = (string) preg_replace('/[\s.\-]+/', '', $phone);
             if (mb_strlen($phone) > self::MAX_PHONE || !preg_match('/^(0|\+84)\d{8,10}$/', $cleanPhone)) {
@@ -76,11 +78,14 @@ class Supplier
         }
 
         $email = trim((string) ($d['email'] ?? ''));
+        if ($id === 0 && $email === '') return 'Vui lòng nhập email';
         if ($email !== '') {
             if (mb_strlen($email) > self::MAX_EMAIL || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
                 return 'Địa chỉ email không hợp lệ';
             }
         }
+
+        if ($id === 0 && trim((string) ($d['address'] ?? '')) === '') return 'Vui lòng nhập địa chỉ';
 
         return null;
     }

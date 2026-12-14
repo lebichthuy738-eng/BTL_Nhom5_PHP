@@ -16,7 +16,7 @@
 
   <section class="purchase-lines" aria-labelledby="linesHeading">
     <h3 id="linesHeading">Danh sách sản phẩm nhập</h3>
-    <div class="scroll purchase-table-scroll"><table class="table purchase-table" id="lines"><thead><tr><th>Mã vạch</th><th>Sản phẩm</th><th>SL nhập</th><th>Giá nhập</th><th>Giá bán</th><th>Hạn sử dụng <span class="required-mark">*</span></th><th><span class="sr-only">Thao tác</span></th></tr></thead><tbody>
+    <div class="scroll purchase-table-scroll"><table class="table purchase-table" id="lines"><thead><tr><th>Mã vạch *</th><th>Sản phẩm *</th><th>SL nhập *</th><th>Giá nhập *</th><th>Giá bán *</th><th>Hạn sử dụng <span class="required-mark">*</span></th><th><span class="sr-only">Thao tác</span></th></tr></thead><tbody>
       <tr class="purchase-empty"><td colspan="7">Chưa có sản phẩm. Quét mã vạch để bắt đầu.</td></tr>
     </tbody></table></div>
   </section>

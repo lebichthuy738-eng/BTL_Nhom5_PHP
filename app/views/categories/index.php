@@ -15,7 +15,7 @@ $filterQuery = array_filter(['q' => get('q'), 'status' => get('status')], static
       <option value="1" <?= !isset($edit['active']) || (int) $edit['active'] === 1 ? 'selected' : '' ?>>Hoạt động</option>
       <option value="0" <?= isset($edit['active']) && (int) $edit['active'] === 0 ? 'selected' : '' ?>>Đã ẩn</option>
     </select></label>
-    <label class="full">Mô tả<textarea name="description" rows="3"><?= e($edit['description'] ?? '') ?></textarea></label>
+    <label class="full">Mô tả<?= !$isEdit ? ' *' : '' ?><textarea name="description" rows="3" <?= !$isEdit ? 'required' : '' ?>><?= e($edit['description'] ?? '') ?></textarea></label>
     <div class="row full"><button class="btn primary">Lưu</button><?php if ($formOpen): ?><a class="btn" href="<?= url('categories/index') ?>">Hủy</a><?php endif; ?></div>
   </form>
 </details>

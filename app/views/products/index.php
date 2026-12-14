@@ -15,17 +15,17 @@ $targetLot = $batchInfo['lot'] ?? null;
     <label><span class="row" style="justify-content:space-between"><span>Mã vạch *</span><button type="button" class="link" id="genBarcodeBtn" data-url="<?= e(url('products/generateBarcode')) ?>">+ Tạo mã</button></span>
       <input name="barcode" id="barcode" required maxlength="<?= Product::MAX_BARCODE ?>" autofocus value="<?= e($edit['barcode'] ?? '') ?>" placeholder="Quét hoặc nhập mã vạch"></label>
     <label>Tên sản phẩm *<input name="name" required maxlength="<?= Product::MAX_NAME ?>" value="<?= e($edit['name'] ?? '') ?>"></label>
-    <label>Danh mục<select name="category_id"><option value="">-- Chọn --</option>
+    <label>Danh mục<?= !$isEdit ? ' *' : '' ?><select name="category_id" <?= !$isEdit ? 'required' : '' ?>><option value="">-- Chọn --</option>
       <?php foreach ($categories as $c): ?><option value="<?= $c['id'] ?>" <?= ($edit['category_id'] ?? 0) == $c['id'] ? 'selected' : '' ?>><?= e($c['name']) . (!$c['active'] ? ' (Đã ẩn)' : '') ?></option><?php endforeach; ?></select></label>
-    <label>Nhà cung cấp<select name="supplier_id"><option value="">-- Chọn --</option>
+    <label>Nhà cung cấp<?= !$isEdit ? ' *' : '' ?><select name="supplier_id" <?= !$isEdit ? 'required' : '' ?>><option value="">-- Chọn --</option>
       <?php foreach ($suppliers as $s): ?><option value="<?= $s['id'] ?>" <?= ($edit['supplier_id'] ?? 0) == $s['id'] ? 'selected' : '' ?>><?= e($s['name']) . (!$s['active'] ? ' (Ngừng HĐ)' : '') ?></option><?php endforeach; ?></select></label>
-    <label>Đơn vị tính<input name="unit" maxlength="<?= Product::MAX_UNIT ?>" value="<?= e($edit['unit'] ?? 'cái') ?>"></label>
-    <label>Giá vốn<input type="number" step="any" min="0" name="cost_price" value="<?= e($edit['cost_price'] ?? 0) ?>"></label>
+    <label>Đơn vị tính<?= !$isEdit ? ' *' : '' ?><input name="unit" maxlength="<?= Product::MAX_UNIT ?>" <?= !$isEdit ? 'required' : '' ?> value="<?= e($edit['unit'] ?? 'cái') ?>"></label>
+    <label>Giá vốn<?= !$isEdit ? ' *' : '' ?><input type="number" step="any" min="0" name="cost_price" <?= !$isEdit ? 'required' : '' ?> value="<?= e($edit['cost_price'] ?? 0) ?>"></label>
     <label>Giá bán *<input type="number" step="any" min="0.01" name="sell_price" required value="<?= e($edit['sell_price'] ?? '') ?>"></label>
-    <?php if (!$isEdit): ?><label>Tồn kho ban đầu<input type="number" step="any" min="0" name="stock" value="<?= e($edit['stock'] ?? 0) ?>"></label>
+    <?php if (!$isEdit): ?><label>Tồn kho ban đầu *<input type="number" step="any" min="0" name="stock" required value="<?= e($edit['stock'] ?? 0) ?>"></label>
     <?php else: ?><label>Tồn kho hiện tại<input value="<?= qty($edit['stock']) ?> (đổi tại mục Tồn kho)" disabled></label><?php endif; ?>
-    <label>Tồn tối thiểu<input type="number" step="any" min="0" name="min_stock" value="<?= e($edit['min_stock'] ?? Setting::get('low_stock_threshold', '5')) ?>"></label>
-    <label><?= $isEdit ? 'Hạn sử dụng (gần nhất theo lô)' : 'Hạn sử dụng' ?><input type="date" name="expiry_date" value="<?= e($edit['expiry_date'] ?? '') ?>">
+    <label>Tồn tối thiểu<?= !$isEdit ? ' *' : '' ?><input type="number" step="any" min="0" name="min_stock" <?= !$isEdit ? 'required' : '' ?> value="<?= e($edit['min_stock'] ?? Setting::get('low_stock_threshold', '5')) ?>"></label>
+    <label><?= $isEdit ? 'Hạn sử dụng (gần nhất theo lô)' : 'Hạn sử dụng *' ?><input type="date" name="expiry_date" <?= !$isEdit ? 'required' : '' ?> value="<?= e($edit['expiry_date'] ?? '') ?>">
       <?php if ($isEdit && $batchCount > 1 && $targetLot): ?><small class="muted" style="font-weight:400">Đang có <?= $batchCount ?> lô còn hàng — sửa tại đây áp dụng cho lô <?= e($targetLot['order_code']) ?>. <a href="<?= url('stock/detail', ['id' => (int) $edit['id']]) ?>">Xem từng lô</a></small>
       <?php elseif ($isEdit && $batchCount === 1 && $targetLot): ?><small class="muted" style="font-weight:400">Đồng bộ trực tiếp với lô <?= e($targetLot['order_code']) ?>.</small><?php endif; ?>
     </label>

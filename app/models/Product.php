@@ -95,16 +95,21 @@ class Product
         if (mb_strlen($name) > self::MAX_NAME) return 'Tên sản phẩm không được vượt quá ' . self::MAX_NAME . ' ký tự';
         if (self::nameTaken($name, $id)) return 'Tên sản phẩm đã tồn tại';
 
-        $unit = trim((string) ($raw['unit'] ?? '')) ?: 'cái';
+        $unit = trim((string) ($raw['unit'] ?? ''));
+        if ($id === 0 && $unit === '') return 'Vui lòng nhập đơn vị tính';
+        $unit = $unit ?: 'cái';
         if (mb_strlen($unit) > self::MAX_UNIT) return 'Đơn vị tính không được vượt quá ' . self::MAX_UNIT . ' ký tự';
 
         $catId = (int) ($raw['category_id'] ?? 0);
+        if ($id === 0 && !$catId) return 'Vui lòng chọn danh mục';
         if ($catId > 0 && !Category::exists($catId)) return 'Danh mục đã chọn không tồn tại';
 
         $supId = (int) ($raw['supplier_id'] ?? 0);
+        if ($id === 0 && !$supId) return 'Vui lòng chọn nhà cung cấp';
         if ($supId > 0 && !Supplier::exists($supId)) return 'Nhà cung cấp đã chọn không tồn tại';
 
         $costRaw = trim((string) ($raw['cost_price'] ?? ''));
+        if ($id === 0 && $costRaw === '') return 'Vui lòng nhập giá vốn';
         $costRaw = $costRaw === '' ? '0' : $costRaw;
         if (!is_numeric($costRaw) || (float) $costRaw < 0 || (float) $costRaw > self::MAX_PRICE) {
             return 'Giá vốn không hợp lệ (phải là số ≥ 0)';
@@ -117,18 +122,20 @@ class Product
 
         if ($id === 0) {
             $stockRaw = trim((string) ($raw['stock'] ?? ''));
-            $stockRaw = $stockRaw === '' ? '0' : $stockRaw;
+            if ($stockRaw === '') return 'Vui lòng nhập tồn kho ban đầu';
             if (!is_numeric($stockRaw) || (float) $stockRaw < 0 || (float) $stockRaw > self::MAX_STOCK) {
                 return 'Tồn kho ban đầu không hợp lệ (phải là số ≥ 0)';
             }
         }
 
         $minRaw = trim((string) ($raw['min_stock'] ?? ''));
+        if ($id === 0 && $minRaw === '') return 'Vui lòng nhập tồn tối thiểu';
         if ($minRaw !== '' && (!is_numeric($minRaw) || (float) $minRaw < 0 || (float) $minRaw > self::MAX_STOCK)) {
             return 'Tồn tối thiểu không hợp lệ (phải là số ≥ 0)';
         }
 
         $exp = trim((string) ($raw['expiry_date'] ?? ''));
+        if ($id === 0 && $exp === '') return 'Vui lòng nhập hạn sử dụng';
         if ($exp !== '') {
             if (!preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $exp, $m) || !checkdate((int) $m[2], (int) $m[3], (int) $m[1])) {
                 return 'Hạn sử dụng không đúng định dạng ngày hợp lệ';

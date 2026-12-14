@@ -34,7 +34,7 @@ class CategoriesController extends Controller
             'description' => post('description'),
             'active'      => post('active', '1') === '1' ? 1 : 0,
         ];
-        if ($err = Category::validate($d['name'], $id)) {
+        if ($err = Category::validate($d['name'], $id, $d['description'])) {
             $_SESSION['old_category'] = $d;
             flash($err, 'error');
             redirect('categories/index', $id ? ['id' => $id] : []);

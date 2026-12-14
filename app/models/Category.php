@@ -57,11 +57,12 @@ class Category
     }
 
     /** Kiểm tra dữ liệu đầu vào trước khi lưu danh mục; trả null nếu hợp lệ. */
-    public static function validate(string $name, int $id = 0): ?string
+    public static function validate(string $name, int $id = 0, string $description = ''): ?string
     {
         $name = trim($name);
         if ($name === '') return 'Vui lòng nhập tên danh mục';
         if (mb_strlen($name) > self::MAX_NAME) return 'Tên danh mục không được vượt quá ' . self::MAX_NAME . ' ký tự';
+        if ($id === 0 && trim($description) === '') return 'Vui lòng nhập mô tả danh mục';
         if (self::nameTaken($name, $id)) return 'Tên danh mục đã tồn tại';
         return null;
     }

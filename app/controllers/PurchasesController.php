@@ -35,7 +35,7 @@ class PurchasesController extends Controller
         Auth::requireAdmin();
         $this->requirePost();
         $supplier = (int) post('supplier_id');
-        if (!$supplier) { flash('Vui lòng chọn nhà cung cấp', 'error'); redirect('purchases/create'); }
+        if (!$supplier || !Supplier::exists($supplier)) { flash('Vui lòng chọn nhà cung cấp hợp lệ', 'error'); redirect('purchases/create'); }
 
         $submittedItems = $_POST['items'] ?? [];
         if (!is_array($submittedItems)) {
@@ -50,8 +50,8 @@ class PurchasesController extends Controller
             }
             $pid = (int) ($it['product_id'] ?? 0);
             $barcode = trim((string) ($it['barcode'] ?? ''));
-            if ($barcode === '' && !$pid) {
-                flash('Mỗi dòng nhập phải có sản phẩm hợp lệ', 'error');
+            if ($barcode === '') {
+                flash('Mỗi dòng nhập phải có mã vạch sản phẩm', 'error');
                 redirect('purchases/create');
             }
             if ($pid && !Product::find($pid)) {
@@ -59,11 +59,20 @@ class PurchasesController extends Controller
                 redirect('purchases/create');
             }
 
-            $qty = (float) ($it['qty'] ?? 0);
-            $cost = (float) ($it['cost'] ?? 0);
+            $qtyRaw = trim((string) ($it['qty'] ?? ''));
+            $costRaw = trim((string) ($it['cost'] ?? ''));
+            $sellRaw = trim((string) ($it['sell'] ?? ''));
+            if ($qtyRaw === '' || $costRaw === '' || $sellRaw === '' ||
+                !is_numeric($qtyRaw) || !is_numeric($costRaw) || !is_numeric($sellRaw)) {
+                flash('Vui lòng nhập đầy đủ số lượng, giá nhập và giá bán cho mọi sản phẩm', 'error');
+                redirect('purchases/create');
+            }
+            $qty = (float) $qtyRaw;
+            $cost = (float) $costRaw;
+            $sell = (float) $sellRaw;
             $expiry = trim((string) ($it['expiry'] ?? ''));
-            if ($qty <= 0 || $cost < 0) {
-                flash('Mỗi dòng cần có số lượng > 0 và giá nhập hợp lệ', 'error');
+            if ($qty <= 0 || $cost < 0 || $sell <= 0) {
+                flash('Số lượng phải lớn hơn 0, giá nhập không âm và giá bán phải lớn hơn 0', 'error');
                 redirect('purchases/create');
             }
             if (!$this->isValidExpiry($expiry)) {
@@ -74,6 +83,7 @@ class PurchasesController extends Controller
             $it['barcode'] = $barcode;
             $it['qty'] = $qty;
             $it['cost'] = $cost;
+            $it['sell'] = $sell;
             $it['expiry'] = $expiry;
             $validatedItems[] = $it;
         }
@@ -93,20 +103,27 @@ class PurchasesController extends Controller
                     flash("Mã vạch $barcode chưa có trong hệ thống, hãy nhập tên sản phẩm mới", 'error'); redirect('purchases/create');
                 } else {
                     $newName = trim($it['new_name']);
-                    if (Product::nameTaken($newName)) {
-                        flash('Tên sản phẩm đã tồn tại. Hãy quét mã vạch của sản phẩm đó.', 'error');
+                    $newProduct = [
+                        'category_id' => (int) ($it['new_category'] ?? 0),
+                        'supplier_id' => $supplier,
+                        'barcode' => $barcode,
+                        'name' => $newName,
+                        'unit' => trim((string) ($it['new_unit'] ?? '')),
+                        'cost_price' => $cost,
+                        'sell_price' => (float) $it['sell'],
+                        'stock' => 0,
+                        'min_stock' => Setting::get('low_stock_threshold', '5'),
+                        'expiry_date' => $it['expiry'],
+                        'active' => 1,
+                    ];
+                    if ($err = Product::validate($newProduct)) {
+                        flash($err, 'error');
                         redirect('purchases/create');
                     }
-                    $pid = Product::save(0, [
-                        'category_id' => (int) ($it['new_category'] ?? 0), 'supplier_id' => $supplier, 'barcode' => $barcode,
-                        'name' => $newName, 'unit' => trim($it['new_unit'] ?? '') ?: 'cái',
-                        'cost_price' => $cost, 'sell_price' => (float) ($it['sell'] ?? 0), 'stock' => 0,
-                        'min_stock' => (float) Setting::get('low_stock_threshold', '5'),
-                        'expiry_date' => $it['expiry'] ?? '', 'active' => 1,
-                    ]);
+                    $pid = Product::save(0, $newProduct);
                 }
             }
-            $lines[] = ['product_id' => $pid, 'qty' => $qty, 'cost' => $cost, 'sell' => (float) ($it['sell'] ?? 0), 'expiry' => $it['expiry'] ?? ''];
+            $lines[] = ['product_id' => $pid, 'qty' => $qty, 'cost' => $cost, 'sell' => (float) $it['sell'], 'expiry' => $it['expiry']];
         }
         if (!$lines) { flash('Phiếu nhập chưa có sản phẩm nào', 'error'); redirect('purchases/create'); }
 
