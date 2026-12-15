@@ -4,9 +4,9 @@
 body{font:12px/1.4 "Courier New",monospace;width:72mm;margin:0 auto;padding:4mm 0;color:#000}
 h1{font-size:15px;text-align:center;margin:0}.c{text-align:center}.r{text-align:right}
 hr{border:0;border-top:1px dashed #000;margin:6px 0}table{width:100%;border-collapse:collapse}td{vertical-align:top;padding:1px 0}
-.noprint{text-align:center;margin-bottom:8px}@media print{.noprint{display:none}}
+.noprint{text-align:center;margin-bottom:8px}.noprint .btn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;height:40px;padding:8px 15px;border:1px solid #0f766e;border-radius:8px;background:#0f766e;color:#fff;font:600 14px "Segoe UI",Arial,sans-serif;cursor:pointer}.noprint .btn:hover{background:#115e59}@media print{.noprint{display:none}}
 </style></head><body>
-<div class="noprint"><button onclick="window.print()">In hóa đơn / Lưu PDF</button></div>
+<div class="noprint"><button class="btn primary" onclick="window.print()">In hóa đơn / Lưu PDF</button></div>
 <h1><?= e(Setting::get('store_name')) ?></h1>
 <div class="c"><?= e(Setting::get('store_address')) ?><br>ĐT: <?= e(Setting::get('store_phone')) ?></div><hr>
 <div class="c"><b>HÓA ĐƠN BÁN LẺ</b><br><?= e($s['sale_code']) ?></div>

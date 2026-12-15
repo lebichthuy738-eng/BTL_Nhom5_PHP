@@ -9,10 +9,10 @@
   <div class="scroll"><table class="table"><thead><tr><th>Mã phiếu</th><th>Ngày</th><th>Nhà cung cấp</th><th>Người lập</th><th class="r">Tổng tiền</th><th>Trạng thái</th><th></th></tr></thead><tbody>
   <?php foreach ($orders as $o): ?><tr class="<?= $o['status'] === 'cancelled' ? 'muted-row' : '' ?>"><td><?= e($o['order_code']) ?></td><td><?= date_vn($o['created_at'], true) ?></td><td><?= e($o['supplier_name']) ?></td><td><?= e($o['user_name']) ?></td><td class="r"><?= money($o['total']) ?></td>
     <td><span class="tag <?= $st[$o['status']][1] ?>"><?= $st[$o['status']][0] ?></span></td>
-    <td class="actions"><a class="btn sm" href="<?= url('purchases/view', ['id' => $o['id']]) ?>">👁 Chi tiết</a>
+    <td class="actions"><a class="link" href="<?= url('purchases/view', ['id' => $o['id']]) ?>">👁 Chi tiết</a>
       <?php if (Auth::isAdmin() && $o['status'] === 'completed'): ?>
-        <a class="btn sm primary" href="<?= url('purchases/edit', ['id' => $o['id']]) ?>">✏️ Sửa</a>
-        <a class="btn sm danger-btn" href="<?= url('purchases/view', ['id' => $o['id']]) ?>#huy">🗑 Hủy</a>
+        <a class="link" href="<?= url('purchases/edit', ['id' => $o['id']]) ?>">✏️ Sửa</a>
+        <a class="link danger" href="<?= url('purchases/view', ['id' => $o['id']]) ?>#huy">🗑 Hủy</a>
       <?php endif; ?></td></tr>
   <?php endforeach; if (!$orders): ?><tr><td colspan="7" class="muted center">Không có phiếu nhập nào</td></tr><?php endif; ?></tbody></table></div>
 </div>

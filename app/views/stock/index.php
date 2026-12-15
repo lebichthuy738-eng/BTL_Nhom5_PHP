@@ -46,8 +46,8 @@
 <div class="scroll"><table class="table"><thead><tr><th>Sản phẩm</th><th class="r">Tồn</th><th class="r">Tối thiểu</th><th>HSD</th><th>Tình trạng</th><th></th></tr></thead><tbody>
 <?php foreach ($products as $p): $low = $p['stock'] <= $p['min_stock']; ?><tr><td><?= e($p['name']) ?></td><td class="r"><?= qty($p['stock']) . ' ' . e($p['unit']) ?></td><td class="r"><?= qty($p['min_stock']) ?></td><td><?= date_vn($p['expiry_date']) ?></td>
   <td><span class="tag <?= $p['stock'] <= 0 ? 'off' : ($low ? 'warn' : 'ok') ?>"><?= $p['stock'] <= 0 ? 'Hết hàng' : ($low ? 'Sắp hết' : 'Đủ hàng') ?></span></td>
-  <td class="actions"><a class="btn sm" href="<?= url('stock/detail', ['id' => $p['id']]) ?>">👁 Chi tiết</a>
-    <?php if ($isAdmin): ?><a class="btn sm primary" href="<?= url('stock/detail', ['id' => $p['id']]) ?>#sua">✏️ Sửa / Điều chỉnh</a><?php endif; ?></td></tr><?php endforeach; ?></tbody></table></div></div>
+  <td class="actions"><a class="link" href="<?= url('stock/detail', ['id' => $p['id']]) ?>">👁 Chi tiết</a>
+    <?php if ($isAdmin): ?><a class="link" href="<?= url('stock/detail', ['id' => $p['id']]) ?>#sua">✏️ Sửa / Điều chỉnh</a><?php endif; ?></td></tr><?php endforeach; ?></tbody></table></div></div>
 <div class="card"><h3>30 biến động kho gần nhất</h3>
 <div class="scroll"><table class="table"><thead><tr><th>Thời gian</th><th>Sản phẩm</th><th>Loại</th><th class="r">Thay đổi</th><th class="r">Trước</th><th class="r">Sau</th><th>Người thực hiện</th><th>Ghi chú</th></tr></thead><tbody>
 <?php foreach ($history as $m): ?><tr><td><?= date_vn($m['created_at'], true) ?></td><td><?= e($m['product_name']) ?></td><td><?= $types[$m['type']] ?? $m['type'] ?></td>
