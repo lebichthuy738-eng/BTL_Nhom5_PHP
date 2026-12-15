@@ -10,7 +10,7 @@ $methods = ['cash' => 'Tiền mặt', 'transfer' => 'VietQR'];
 .sales-history .filter-buttons { display:flex; gap:10px; }
 .sales-history .filter-buttons .btn { display:flex; align-items:center; justify-content:center; }
 .sales-history .actions a + a { margin-left:12px; }
-.sales-history nav { justify-content:flex-end; margin-top:16px; flex-wrap:wrap; }
+.sales-history nav { justify-content:flex-end; margin:0 0 16px; flex-wrap:wrap; }
 @container (max-width:890px) {
   .sales-history .filters { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .sales-history .filter-buttons { grid-column:1/-1; justify-content:flex-end; }
@@ -58,6 +58,21 @@ $methods = ['cash' => 'Tiền mặt', 'transfer' => 'VietQR'];
     </div>
   </form>
   <p><?= (int) $totals['orders'] ?> đơn · Tổng doanh thu <b><?= money($totals['amount']) ?></b></p>
+  <?php if ($pages > 1): ?>
+    <nav class="pagination-controls" aria-label="Phân trang đơn hàng">
+      <?php if ($page > 1): ?><a class="btn pagination-btn" href="<?= e(url('sales/history', $filters + ['page' => $page - 1])) ?>">Trước</a><?php else: ?><button class="btn pagination-btn" type="button" disabled>Trước</button><?php endif; ?>
+      <form class="pagination-jump" method="get" action="<?= e(url('sales/history')) ?>">
+        <input type="hidden" name="r" value="sales/history">
+        <input type="hidden" name="from" value="<?= e($filters['from']) ?>">
+        <input type="hidden" name="to" value="<?= e($filters['to']) ?>">
+        <input type="hidden" name="q" value="<?= e($filters['q']) ?>">
+        <input type="hidden" name="method" value="<?= e($filters['method']) ?>">
+        <input type="number" class="pagination-page-input" name="page" min="1" max="<?= (int) $pages ?>" step="1" value="<?= (int) $page ?>" required aria-label="Số trang">
+        <span class="pagination-page-total">/ <?= (int) $pages ?></span>
+      </form>
+      <?php if ($page < $pages): ?><a class="btn pagination-btn" href="<?= e(url('sales/history', $filters + ['page' => $page + 1])) ?>">Sau</a><?php else: ?><button class="btn pagination-btn" type="button" disabled>Sau</button><?php endif; ?>
+    </nav>
+  <?php endif; ?>
   <div class="scroll"><table class="table">
     <thead><tr><th>Mã HĐ</th><th>Thời gian</th><th>Thu ngân</th><th>Thanh toán</th><th class="r">Tổng tiền</th><th>Thao tác</th></tr></thead>
     <tbody>
@@ -75,18 +90,4 @@ $methods = ['cash' => 'Tiền mặt', 'transfer' => 'VietQR'];
     <?php if (!$sales): ?><tr><td colspan="6" class="muted center">Không tìm thấy đơn hàng phù hợp.</td></tr><?php endif; ?>
     </tbody>
   </table></div>
-  <?php if ($pages > 1): ?>
-    <nav class="pagination-controls" aria-label="Phân trang đơn hàng">
-      <?php if ($page > 1): ?><a class="btn pagination-btn" href="<?= e(url('sales/history', $filters + ['page' => $page - 1])) ?>">Trước</a><?php else: ?><button class="btn pagination-btn" type="button" disabled>Trước</button><?php endif; ?>
-      <form class="pagination-jump" method="get" action="<?= e(url('sales/history')) ?>">
-        <input type="hidden" name="from" value="<?= e($filters['from']) ?>">
-        <input type="hidden" name="to" value="<?= e($filters['to']) ?>">
-        <input type="hidden" name="q" value="<?= e($filters['q']) ?>">
-        <input type="hidden" name="method" value="<?= e($filters['method']) ?>">
-        <input type="number" class="pagination-page-input" name="page" min="1" max="<?= (int) $pages ?>" step="1" value="<?= (int) $page ?>" required aria-label="Số trang">
-        <span class="pagination-page-total">/ <?= (int) $pages ?></span>
-      </form>
-      <?php if ($page < $pages): ?><a class="btn pagination-btn" href="<?= e(url('sales/history', $filters + ['page' => $page + 1])) ?>">Sau</a><?php else: ?><button class="btn pagination-btn" type="button" disabled>Sau</button><?php endif; ?>
-    </nav>
-  <?php endif; ?>
 </div>
