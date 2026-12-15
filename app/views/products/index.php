@@ -16,7 +16,7 @@ $targetLot = $batchInfo['lot'] ?? null;
       <input name="barcode" id="barcode" required maxlength="<?= Product::MAX_BARCODE ?>" autofocus value="<?= e($edit['barcode'] ?? '') ?>" placeholder="Quét hoặc nhập mã vạch"></label>
     <label>Tên sản phẩm *<input name="name" required maxlength="<?= Product::MAX_NAME ?>" value="<?= e($edit['name'] ?? '') ?>"></label>
     <label>Danh mục<?= !$isEdit ? ' *' : '' ?><select name="category_id" <?= !$isEdit ? 'required' : '' ?>><option value="">-- Chọn --</option>
-      <?php foreach ($categories as $c): ?><option value="<?= $c['id'] ?>" <?= ($edit['category_id'] ?? 0) == $c['id'] ? 'selected' : '' ?>><?= e($c['name']) . (!$c['active'] ? ' (Đã ẩn)' : '') ?></option><?php endforeach; ?></select></label>
+      <?php foreach ($categories as $c): ?><option value="<?= $c['id'] ?>" <?= ($edit['category_id'] ?? 0) == $c['id'] ? 'selected' : '' ?>><?= e($c['name']) ?></option><?php endforeach; ?></select></label>
     <label>Nhà cung cấp<?= !$isEdit ? ' *' : '' ?><select name="supplier_id" <?= !$isEdit ? 'required' : '' ?>><option value="">-- Chọn --</option>
       <?php foreach ($suppliers as $s): ?><option value="<?= $s['id'] ?>" <?= ($edit['supplier_id'] ?? 0) == $s['id'] ? 'selected' : '' ?>><?= e($s['name']) . (!$s['active'] ? ' (Ngừng HĐ)' : '') ?></option><?php endforeach; ?></select></label>
     <label>Đơn vị tính<?= !$isEdit ? ' *' : '' ?><input name="unit" maxlength="<?= Product::MAX_UNIT ?>" <?= !$isEdit ? 'required' : '' ?> value="<?= e($edit['unit'] ?? 'cái') ?>"></label>
@@ -37,7 +37,7 @@ $targetLot = $batchInfo['lot'] ?? null;
   <div class="head"><h3>Danh sách (<?= count($items) ?>)</h3><a class="btn" href="<?= url('products/export', ['q' => get('q'), 'cat' => get('cat'), 'status' => get('status')]) ?>">⬇ Xuất Excel</a></div>
   <form class="filters" method="get"><input type="hidden" name="r" value="products/index">
     <input name="q" placeholder="Tìm tên hoặc mã vạch…" value="<?= e(get('q')) ?>">
-    <select name="cat"><option value="">Tất cả danh mục</option><?php foreach ($filterCategories as $c): ?><option value="<?= $c['id'] ?>" <?= get('cat') == $c['id'] ? 'selected' : '' ?>><?= e($c['name']) . (!$c['active'] ? ' (Đã ẩn)' : '') ?></option><?php endforeach; ?></select>
+    <select name="cat"><option value="">Tất cả danh mục</option><?php foreach ($filterCategories as $c): ?><option value="<?= $c['id'] ?>" <?= get('cat') == $c['id'] ? 'selected' : '' ?>><?= e($c['name']) ?></option><?php endforeach; ?></select>
     <select name="status"><option value="">Mọi trạng thái</option><option value="active" <?= get('status') === 'active' ? 'selected' : '' ?>>Đang bán</option><option value="hidden" <?= get('status') === 'hidden' ? 'selected' : '' ?>>Đã ẩn</option></select>
     <button class="btn">Lọc</button><?php if (get('q') !== '' || get('cat') !== '' || get('status') !== ''): ?><a class="btn" href="<?= url('products/index') ?>">Xóa lọc</a><?php endif; ?></form>
   <div class="scroll"><table class="table"><thead><tr><th>Mã vạch</th><th>Tên</th><th>Danh mục</th><th>ĐVT</th><th class="r">Giá vốn</th><th class="r">Giá bán</th><th class="r">Tồn</th><th>HSD</th><th>TT</th><?= $isAdmin ? '<th></th>' : '' ?></tr></thead><tbody>

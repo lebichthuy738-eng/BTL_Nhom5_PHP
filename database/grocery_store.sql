@@ -31,7 +31,6 @@ CREATE TABLE `categories` (
   `id` int(11) NOT NULL,
   `name` varchar(100) NOT NULL,
   `description` text DEFAULT NULL,
-  `active` tinyint(1) NOT NULL DEFAULT 1,
   `created_at` datetime NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -39,16 +38,16 @@ CREATE TABLE `categories` (
 -- Đang đổ dữ liệu cho bảng `categories`
 --
 
-INSERT INTO `categories` (`id`, `name`, `description`, `active`, `created_at`) VALUES
-(1, 'Đồ uống', 'Nước ngọt, nước suối, trà, bia', 1, '2026-09-12 09:01:00'),
-(2, 'Mì & Thực phẩm khô', 'Mì gói, gạo, miến, dầu ăn', 1, '2026-09-12 09:02:00'),
-(3, 'Gia vị', 'Muối, đường, nước mắm, hạt nêm', 1, '2026-09-12 09:03:00'),
-(4, 'Đồ dùng gia đình', 'Bột giặt, nước rửa chén, nước lau sàn, khăn giấy', 1, '2026-09-12 09:04:00'),
-(5, 'Bánh kẹo', 'Bánh quy, bánh ngọt, kẹo', 1, '2026-09-12 09:05:00'),
-(6, 'Sữa & Sản phẩm từ sữa', 'Sữa tươi, sữa chua, sữa đặc', 1, '2026-09-12 09:06:00'),
-(7, 'Chăm sóc cá nhân', 'Dầu gội, kem đánh răng', 1, '2026-09-12 09:07:00'),
-(8, 'Văn phòng phẩm', 'Bút, vở, băng dính (chưa có sản phẩm)', 1, '2026-09-12 09:08:00'),
-(9, 'Thực phẩm tươi', 'Trứng, rau củ, thực phẩm tươi sống', 1, '2026-09-12 09:09:00');
+INSERT INTO `categories` (`id`, `name`, `description`, `created_at`) VALUES
+(1, 'Đồ uống', 'Nước ngọt, nước suối, trà, bia', '2026-09-12 09:01:00'),
+(2, 'Mì & Thực phẩm khô', 'Mì gói, gạo, miến, dầu ăn', '2026-09-12 09:02:00'),
+(3, 'Gia vị', 'Muối, đường, nước mắm, hạt nêm', '2026-09-12 09:03:00'),
+(4, 'Đồ dùng gia đình', 'Bột giặt, nước rửa chén, nước lau sàn, khăn giấy', '2026-09-12 09:04:00'),
+(5, 'Bánh kẹo', 'Bánh quy, bánh ngọt, kẹo', '2026-09-12 09:05:00'),
+(6, 'Sữa & Sản phẩm từ sữa', 'Sữa tươi, sữa chua, sữa đặc', '2026-09-12 09:06:00'),
+(7, 'Chăm sóc cá nhân', 'Dầu gội, kem đánh răng', '2026-09-12 09:07:00'),
+(8, 'Văn phòng phẩm', 'Bút, vở, băng dính (chưa có sản phẩm)', '2026-09-12 09:08:00'),
+(9, 'Thực phẩm tươi', 'Trứng, rau củ, thực phẩm tươi sống', '2026-09-12 09:09:00');
 
 -- --------------------------------------------------------
 

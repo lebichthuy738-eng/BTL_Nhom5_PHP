@@ -1,3 +1,3 @@
--- Chạy một lần cho CSDL đã tồn tại sau khi import database/schema.sql.
--- Bổ sung trạng thái ẩn/hiện cho danh mục sản phẩm (1: Hoạt động, 0: Đã ẩn).
+-- Historical migration; superseded by 20261215_remove_categories_active.sql.
+-- Do not run against the current schema.
 ALTER TABLE categories ADD COLUMN active TINYINT(1) NOT NULL DEFAULT 1 AFTER description;

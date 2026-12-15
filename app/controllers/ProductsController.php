@@ -17,13 +17,12 @@ class ProductsController extends Controller
                 $edit = $old;
             }
         }
-        $keepCat = !empty($edit['id']) ? (int) ($edit['category_id'] ?? 0) : 0;
         $keepSup = !empty($edit['id']) ? (int) ($edit['supplier_id'] ?? 0) : 0;
         $this->render('products/index', [
             'items'            => Product::search(get('q'), (int) get('cat'), get('status')),
             'edit'             => $edit,
-            'filterCategories' => Category::all(false),
-            'categories'       => Category::forForm($keepCat),
+            'filterCategories' => Category::all(),
+            'categories'       => Category::all(),
             'suppliers'        => Supplier::forForm($keepSup),
             'batchInfo'        => !empty($edit['id']) ? Product::openBatchSummary((int) $edit['id']) : ['count' => 0, 'lot' => null],
         ]);

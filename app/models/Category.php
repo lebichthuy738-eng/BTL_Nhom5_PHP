@@ -1,33 +1,22 @@
 <?php
 /**
  * MODULE B - Danh mục sản phẩm (bảng categories).
- * Quy ước: danh mục ẩn (active = 0) không hiện khi thêm sản phẩm mới,
- * nhưng sản phẩm cũ vẫn hiển thị bình thường; danh mục còn sản phẩm không được xóa cứng.
+ * Danh mục luôn có thể được chọn; danh mục còn sản phẩm không được xóa cứng.
  */
 class Category
 {
     public const MAX_NAME = 100;
 
-    /** Lấy danh sách danh mục kèm số sản phẩm. Mặc định trả toàn bộ để tương thích ngược. */
-    public static function all(bool $onlyActive = false): array
+    /** Lấy danh sách danh mục kèm số sản phẩm. */
+    public static function all(): array
     {
-        $where = $onlyActive ? ' WHERE c.active=1' : '';
         return Database::all(
             "SELECT c.*, (SELECT COUNT(*) FROM products p WHERE p.category_id=c.id) AS product_count
-             FROM categories c{$where} ORDER BY c.name"
+             FROM categories c ORDER BY c.name"
         );
     }
 
-    /** Danh mục cho dropdown thêm/sửa sản phẩm: chỉ lấy đang hoạt động, nhưng giữ lại $keepId nếu đang sửa SP cũ. */
-    public static function forForm(int $keepId = 0): array
-    {
-        if ($keepId > 0) {
-            return Database::all('SELECT * FROM categories WHERE active=1 OR id=? ORDER BY name', [$keepId]);
-        }
-        return Database::all('SELECT * FROM categories WHERE active=1 ORDER BY name');
-    }
-
-    public static function search(string $q = '', string $status = ''): array
+    public static function search(string $q = ''): array
     {
         $sql = 'SELECT c.*, (SELECT COUNT(*) FROM products p WHERE p.category_id=c.id) AS product_count FROM categories c WHERE 1=1';
         $params = [];
@@ -36,8 +25,6 @@ class Category
             $params[] = "%$q%";
             $params[] = "%$q%";
         }
-        if ($status === 'active') $sql .= ' AND c.active=1';
-        if ($status === 'hidden') $sql .= ' AND c.active=0';
         return Database::all($sql . ' ORDER BY c.name', $params);
     }
 
@@ -67,21 +54,15 @@ class Category
         return null;
     }
 
-    public static function save(int $id, string $name, string $desc, int $active = 1): void
+    public static function save(int $id, string $name, string $desc): void
     {
         $name = trim($name);
         $descVal = trim($desc) ?: null;
-        $activeVal = $active ? 1 : 0;
         if ($id) {
-            Database::exec('UPDATE categories SET name=?, description=?, active=? WHERE id=?', [$name, $descVal, $activeVal, $id]);
+            Database::exec('UPDATE categories SET name=?, description=? WHERE id=?', [$name, $descVal, $id]);
         } else {
-            Database::insert('INSERT INTO categories (name,description,active) VALUES (?,?,?)', [$name, $descVal, $activeVal]);
+            Database::insert('INSERT INTO categories (name,description) VALUES (?,?)', [$name, $descVal]);
         }
-    }
-
-    public static function setActive(int $id, int $active): void
-    {
-        Database::exec('UPDATE categories SET active=? WHERE id=?', [$active ? 1 : 0, $id]);
     }
 
     public static function productCount(int $id): int
