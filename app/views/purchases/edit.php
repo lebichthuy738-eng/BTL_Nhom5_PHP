@@ -1,5 +1,5 @@
 <?php $title = 'Sửa phiếu ' . $o['order_code']; ?>
-<div class="head"><h2>✏️ Sửa phiếu nhập <?= e($o['order_code']) ?></h2><a class="btn" href="<?= url('purchases/view', ['id' => $o['id']]) ?>">← Quay lại</a></div>
+<div class="head"><h2>✏️ Sửa phiếu nhập <?= e($o['order_code']) ?></h2><a class="btn" href="<?= url('purchases/view', ['id' => $o['id']]) ?>">Quay lại</a></div>
 <form method="post" action="<?= url('purchases/update') ?>" class="card"><?= csrf_field() ?><input type="hidden" name="id" value="<?= $o['id'] ?>">
   <div class="form cols">
     <label>Nhà cung cấp<select name="supplier_id"><?php foreach ($suppliers as $s): ?><option value="<?= $s['id'] ?>" <?= $o['supplier_id'] == $s['id'] ? 'selected' : '' ?>><?= e($s['name']) ?></option><?php endforeach; ?></select></label>

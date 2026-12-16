@@ -1,7 +1,7 @@
 <?php $title = 'Phiếu ' . $o['order_code']; $cancelled = $o['status'] === 'cancelled'; ?>
 <div class="head"><h2>Phiếu nhập <?= e($o['order_code']) ?> <span class="tag <?= $cancelled ? 'off' : 'ok' ?>"><?= $cancelled ? 'Đã hủy' : 'Hoàn thành' ?></span></h2>
-  <div><a class="btn" href="<?= url('purchases/index') ?>">← Quay lại</a>
-  <?php if (Auth::isAdmin() && !$cancelled): ?><a class="btn primary" href="<?= url('purchases/edit', ['id' => $o['id']]) ?>">✏️ Sửa phiếu</a><?php endif; ?></div></div>
+  <div><a class="btn" href="<?= url('purchases/index') ?>">Quay lại</a>
+  <?php if (Auth::isAdmin() && !$cancelled): ?><a class="btn primary" href="<?= url('purchases/edit', ['id' => $o['id']]) ?>">Sửa phiếu</a><?php endif; ?></div></div>
 <div class="card"><p>Ngày: <b><?= date_vn($o['created_at'], true) ?></b> · Nhà cung cấp: <b><?= e($o['supplier_name']) ?></b> · Người lập: <b><?= e($o['user_name']) ?></b></p>
 <?php if ($o['note']): ?><p>Ghi chú: <?= e($o['note']) ?></p><?php endif; ?>
 <table class="table"><thead><tr><th>Mã vạch</th><th>Sản phẩm</th><th class="r">SL nhập</th><th class="r">Còn lại (lô)</th><th class="r">Giá nhập</th><th>HSD</th><th class="r">Thành tiền</th></tr></thead><tbody>

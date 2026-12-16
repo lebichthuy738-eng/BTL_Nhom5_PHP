@@ -16,7 +16,7 @@ $status = $p['stock'] <= 0 ? ['Hết hàng', 'off'] : ($p['stock'] <= $p['min_st
   #sua.grid2, #sua .form { grid-template-columns:minmax(0,1fr); }
 }
 </style>
-<div class="head"><h2>🏬 <?= e($p['name']) ?> <span class="tag <?= $status[1] ?>"><?= $status[0] ?></span></h2><a class="btn" href="<?= url('stock/index') ?>">← Quay lại</a></div>
+<div class="head"><h2>🏬 <?= e($p['name']) ?> <span class="tag <?= $status[1] ?>"><?= $status[0] ?></span></h2><a class="btn" href="<?= url('stock/index') ?>">Quay lại</a></div>
 <div class="card stock-summary">
   <div class="kv">
     <div><small>Mã vạch</small><b><?= e($p['barcode'] ?: '—') ?></b></div>
@@ -57,12 +57,12 @@ foreach ($batches as $b):
 <td><?= date_vn($b['created_at']) ?></td><td class="r"><?= qty($b['quantity']) ?></td><td class="r"><b><?= qty($b['remaining_qty']) ?></b></td>
 <td><?php if ($isAdmin): ?><form class="inline" method="post" action="<?= url('stock/batchExpiry') ?>"><?= csrf_field() ?><input type="hidden" name="item_id" value="<?= $b['id'] ?>"><input type="date" style="width:140px" name="expiry_date" value="<?= e($b['expiry_date']) ?>"><button class="link">Sửa</button></form><?php else: ?><?= date_vn($b['expiry_date']) ?: '—' ?><?php endif; ?></td>
 <td><span class="tag <?= $bs[1] ?>"><?= $bs[0] ?></span></td>
-<?php if ($isAdmin): ?><td><?php if ($b['remaining_qty'] > 0): ?><form method="post" action="<?= url('stock/batchDispose') ?>" data-confirm="Hủy phần còn lại của lô này khỏi kho?"><?= csrf_field() ?><input type="hidden" name="item_id" value="<?= $b['id'] ?>"><button class="link danger">🗑 Hủy lô</button></form><?php endif; ?></td><?php endif; ?></tr>
+<?php if ($isAdmin): ?><td><?php if ($b['remaining_qty'] > 0): ?><form method="post" action="<?= url('stock/batchDispose') ?>" data-confirm="Hủy phần còn lại của lô này khỏi kho?"><?= csrf_field() ?><input type="hidden" name="item_id" value="<?= $b['id'] ?>"><button class="link danger">Hủy lô</button></form><?php endif; ?></td><?php endif; ?></tr>
 <?php endforeach; if ($unbatched > 0): ?><tr><td colspan="3"><i>Tồn không rõ lô (do điều chỉnh tăng tay)</i></td><td class="r"><b><?= qty($unbatched) ?></b></td><td colspan="<?= $isAdmin ? 3 : 2 ?>" class="muted">Được trừ sau cùng</td></tr><?php endif; ?></tbody></table></div></div>
 <div class="card"><h3>Lịch sử biến động (<?= count($history) ?>)</h3>
 <div class="scroll"><table class="table"><thead><tr><th>#</th><th>Thời gian</th><th>Loại</th><th class="r">Thay đổi</th><th class="r">Trước</th><th class="r">Sau</th><th>Người thực hiện</th><th>Ghi chú</th><?= $isAdmin ? '<th></th>' : '' ?></tr></thead><tbody>
 <?php foreach ($history as $m): $canRevert = $isAdmin && $m['type'] === 'adjustment' && $m['reference_type'] === 'adjust' && !StockMovement::isReverted((int) $m['id']); ?>
 <tr><td><?= $m['id'] ?></td><td><?= date_vn($m['created_at'], true) ?></td><td><?= $types[$m['type']] ?? $m['type'] ?></td>
 <td class="r <?= $m['quantity'] < 0 ? 'danger' : 'okc' ?>"><?= ($m['quantity'] > 0 ? '+' : '') . qty($m['quantity']) ?></td><td class="r"><?= qty($m['before_stock']) ?></td><td class="r"><?= qty($m['after_stock']) ?></td><td><?= e($m['user_name']) ?></td><td><?= e($m['note']) ?></td>
-<?php if ($isAdmin): ?><td><?php if ($canRevert): ?><form method="post" action="<?= url('stock/revert') ?>" data-confirm="Hoàn tác điều chỉnh này?"><?= csrf_field() ?><input type="hidden" name="movement_id" value="<?= $m['id'] ?>"><button class="link danger">↩ Hoàn tác</button></form><?php endif; ?></td><?php endif; ?></tr>
+<?php if ($isAdmin): ?><td><?php if ($canRevert): ?><form method="post" action="<?= url('stock/revert') ?>" data-confirm="Hoàn tác điều chỉnh này?"><?= csrf_field() ?><input type="hidden" name="movement_id" value="<?= $m['id'] ?>"><button class="link danger">Hoàn tác</button></form><?php endif; ?></td><?php endif; ?></tr>
 <?php endforeach; ?></tbody></table></div></div>
