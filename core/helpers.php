@@ -26,7 +26,7 @@ function url(string $route = 'dashboard/index', array $q = []): string
 function asset(string $path): string
 {
     $file = ROOT . '/public/assets/' . ltrim($path, '/');
-    $v = is_file($file) ? filemtime($file) : time();   // đổi file là trình duyệt tự tải lại
+    $v = is_file($file) ? (hash_file('sha256', $file) ?: '1') : '1';
     return base_url() . '/assets/' . ltrim($path, '/') . '?v=' . $v;
 }
 

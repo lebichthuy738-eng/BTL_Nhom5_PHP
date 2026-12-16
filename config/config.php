@@ -10,5 +10,5 @@ return [
         'charset' => 'utf8mb4',
     ],
     'timezone' => 'Asia/Ho_Chi_Minh',
-    'debug'    => true,
+    'debug'    => getenv('APP_DEBUG') === '1',
 ];

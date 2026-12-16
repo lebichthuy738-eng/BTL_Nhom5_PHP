@@ -6,7 +6,8 @@ $cfg = require ROOT . '/config/config.php';
 date_default_timezone_set($cfg['timezone']);
 ini_set('display_errors', $cfg['debug'] ? '1' : '0');
 
-session_set_cookie_params(['httponly' => true, 'samesite' => 'Lax']);
+$secureCookie = !empty($_SERVER['HTTPS']) && strtolower((string) $_SERVER['HTTPS']) !== 'off';
+session_set_cookie_params(['httponly' => true, 'secure' => $secureCookie, 'samesite' => 'Lax']);
 session_start();
 
 require ROOT . '/core/helpers.php';
