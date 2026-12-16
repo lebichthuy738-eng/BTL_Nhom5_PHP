@@ -26,7 +26,7 @@ $status = $p['stock'] <= 0 ? ['Hết hàng', 'off'] : ($p['stock'] <= $p['min_st
     <div><small>Giá vốn / Giá bán</small><b><?= money($p['cost_price']) ?> / <?= money($p['sell_price']) ?></b></div>
     <div><small>Giá trị tồn (vốn)</small><b><?= money($p['stock'] * $p['cost_price']) ?></b></div>
     <div><small>Tổng đã nhập</small><b class="okc">+<?= qty($sum['total_in']) ?></b></div>
-    <div><small>Tổng đã xuất bán</small><b class="danger">−<?= qty($sum['total_out']) ?></b></div>
+    <div><small>Tổng đã xuất bán</small><b class="danger">−<?= qty(abs((float) $sum['total_out'])) ?></b></div>
     <div><small>Tổng điều chỉnh</small><b><?= qty($sum['total_adjust']) ?></b></div>
   </div>
 </div>
