@@ -29,7 +29,7 @@ $formOpen = !empty($edit);
     <?php endforeach; if (!$items): ?><tr><td colspan="<?= $isAdmin ? 4 : 3 ?>" class="muted center">Không có danh mục phù hợp</td></tr><?php endif; ?>
   </tbody></table></div>
 </div>
-<script>
+<script nonce="<?= e(csp_nonce()) ?>">
 document.addEventListener('click', function (e) {
   if (e.target && e.target.closest('.pagination-clear-btn')) {
     e.preventDefault();

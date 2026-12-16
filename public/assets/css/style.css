@@ -49,3 +49,12 @@ details summary{cursor:pointer}
 .btn.sm,.btn.big{height:40px;min-height:40px;padding:8px 15px;font-size:inherit}.inline{display:inline-flex;gap:4px;align-items:center}.inline input{width:90px;padding:4px 6px}
 .kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin:10px 0}.kv div{background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:8px 12px}.kv small{display:block;color:var(--muted)}
 .tabs{display:flex;gap:8px;margin-bottom:14px}.tabs a{padding:6px 14px;border:1px solid var(--line);border-radius:20px;background:#fff;color:var(--ink)}.tabs a.on{background:var(--pri);color:#fff;border-color:var(--pri);text-decoration:none}
+.row-space-between{justify-content:space-between}.text-regular{font-weight:400}
+.table .expiry-date-input{width:140px}
+.filters .purchase-cancel-reason{min-width:280px}
+.user-avatar{object-fit:cover}
+.debug-error{padding:16px;color:#b00}
+.bar .bar-progress{display:block;width:100%;height:14px;border:0;border-radius:4px;overflow:hidden}
+.bar .bar-progress::-webkit-progress-bar{background:#e5e7eb;border-radius:4px}
+.bar .bar-progress::-webkit-progress-value{background:var(--pri);border-radius:4px}
+.bar .bar-progress::-moz-progress-bar{background:var(--pri);border-radius:4px}

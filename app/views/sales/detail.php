@@ -1,5 +1,5 @@
 <?php $title = 'Hóa đơn ' . $s['sale_code']; ?>
-<style>
+<style nonce="<?= e(csp_nonce()) ?>">
 .sale-detail { container-type:inline-size; }
 .sale-detail .table { min-width:0; }
 @container (max-width:550px) {

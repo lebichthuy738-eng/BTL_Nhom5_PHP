@@ -10,5 +10,5 @@
 <?php if (Auth::isAdmin() && !$cancelled): ?>
 <div class="card" id="huy"><h3>Hủy phiếu nhập</h3><p class="muted">Hủy phiếu sẽ trừ lại số lượng đã nhập khỏi tồn kho. Không hủy được nếu hàng đã bán hết.</p>
   <form method="post" action="<?= url('purchases/cancel') ?>" class="filters" data-confirm="Hủy phiếu <?= e($o['order_code']) ?> và hoàn lại tồn kho?"><?= csrf_field() ?><input type="hidden" name="id" value="<?= $o['id'] ?>">
-    <input name="reason" placeholder="Lý do hủy phiếu *" required style="min-width:280px"><button class="btn danger-btn">Hủy phiếu</button></form></div>
+    <input class="purchase-cancel-reason" name="reason" placeholder="Lý do hủy phiếu *" required><button class="btn danger-btn">Hủy phiếu</button></form></div>
 <?php endif; ?>

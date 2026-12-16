@@ -1,5 +1,5 @@
 <?php $title = 'Bán hàng POS'; ?>
-<style>
+<style nonce="<?= e(csp_nonce()) ?>">
 #pos > section { min-width:0; }
 #pos .pos-right { container-type:inline-size; }
 #cart { min-width:0; }
@@ -50,5 +50,5 @@
     <div class="row"><button class="btn primary" id="confirmPay">Xác nhận thanh toán</button><button class="btn" id="cancelPay">Hủy</button></div>
   </div></div>
 </div>
-<script>window.POS_PRODUCTS = <?= json_encode($products, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) ?>;</script>
+<script nonce="<?= e(csp_nonce()) ?>">window.POS_PRODUCTS = <?= json_encode($products, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) ?>;</script>
 <script src="<?= asset('js/pos.js') ?>"></script>

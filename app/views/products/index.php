@@ -12,7 +12,7 @@ $targetLot = $batchInfo['lot'] ?? null;
 <details class="card" <?= $formOpen ? 'open' : '' ?>><summary><b><?= $isEdit ? 'Sửa sản phẩm' : '＋ Thêm sản phẩm mới' ?></b></summary>
   <form method="post" action="<?= url('products/save') ?>" class="form cols"><?= csrf_field() ?>
     <input type="hidden" name="id" value="<?= $isEdit ? (int) $edit['id'] : 0 ?>">
-    <label><span class="row" style="justify-content:space-between"><span>Mã vạch *</span><button type="button" class="link" id="genBarcodeBtn" data-url="<?= e(url('products/generateBarcode')) ?>">+ Tạo mã</button></span>
+    <label><span class="row row-space-between"><span>Mã vạch *</span><button type="button" class="link" id="genBarcodeBtn" data-url="<?= e(url('products/generateBarcode')) ?>">+ Tạo mã</button></span>
       <input name="barcode" id="barcode" required maxlength="<?= Product::MAX_BARCODE ?>" autofocus value="<?= e($edit['barcode'] ?? '') ?>" placeholder="Quét hoặc nhập mã vạch"></label>
     <label>Tên sản phẩm *<input name="name" required maxlength="<?= Product::MAX_NAME ?>" value="<?= e($edit['name'] ?? '') ?>"></label>
     <label>Danh mục<?= !$isEdit ? ' *' : '' ?><select name="category_id" <?= !$isEdit ? 'required' : '' ?>><option value="">-- Chọn --</option>
@@ -26,8 +26,8 @@ $targetLot = $batchInfo['lot'] ?? null;
     <?php else: ?><label>Tồn kho hiện tại<input value="<?= qty($edit['stock']) ?> (đổi tại mục Tồn kho)" disabled></label><?php endif; ?>
     <label>Tồn tối thiểu<?= !$isEdit ? ' *' : '' ?><input type="number" step="any" min="0" name="min_stock" <?= !$isEdit ? 'required' : '' ?> value="<?= e($edit['min_stock'] ?? Setting::get('low_stock_threshold', '5')) ?>"></label>
     <label><?= $isEdit ? 'Hạn sử dụng (gần nhất theo lô)' : 'Hạn sử dụng *' ?><input type="date" name="expiry_date" <?= !$isEdit ? 'required' : '' ?> value="<?= e($edit['expiry_date'] ?? '') ?>">
-      <?php if ($isEdit && $batchCount > 1 && $targetLot): ?><small class="muted" style="font-weight:400">Đang có <?= $batchCount ?> lô còn hàng — sửa tại đây áp dụng cho lô <?= e($targetLot['order_code']) ?>. <a href="<?= url('stock/detail', ['id' => (int) $edit['id']]) ?>">Xem từng lô</a></small>
-      <?php elseif ($isEdit && $batchCount === 1 && $targetLot): ?><small class="muted" style="font-weight:400">Đồng bộ trực tiếp với lô <?= e($targetLot['order_code']) ?>.</small><?php endif; ?>
+      <?php if ($isEdit && $batchCount > 1 && $targetLot): ?><small class="muted text-regular">Đang có <?= $batchCount ?> lô còn hàng — sửa tại đây áp dụng cho lô <?= e($targetLot['order_code']) ?>. <a href="<?= url('stock/detail', ['id' => (int) $edit['id']]) ?>">Xem từng lô</a></small>
+      <?php elseif ($isEdit && $batchCount === 1 && $targetLot): ?><small class="muted text-regular">Đồng bộ trực tiếp với lô <?= e($targetLot['order_code']) ?>.</small><?php endif; ?>
     </label>
     <label>Trạng thái<select name="active"><option value="1" <?= !isset($edit['active']) || (int) $edit['active'] === 1 ? 'selected' : '' ?>>Hoạt động</option><option value="0" <?= isset($edit['active']) && (int) $edit['active'] === 0 ? 'selected' : '' ?>>Ẩn</option></select></label>
     <div class="row full"><button class="btn primary">Lưu sản phẩm</button><?php if ($formOpen): ?><a class="btn" href="<?= url('products/index') ?>">Hủy</a><?php endif; ?></div>
@@ -51,7 +51,7 @@ $targetLot = $batchInfo['lot'] ?? null;
   </tr><?php endforeach; if (!$items): ?><tr><td colspan="<?= $isAdmin ? 10 : 9 ?>" class="muted center">Không có sản phẩm phù hợp</td></tr><?php endif; ?></tbody></table></div>
 </div>
 <?php if ($isAdmin): ?>
-<script>
+<script nonce="<?= e(csp_nonce()) ?>">
 (function () {
   var btn = document.getElementById('genBarcodeBtn');
   var input = document.getElementById('barcode');

@@ -1,12 +1,12 @@
 <!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8"><title>Hóa đơn <?= e($s['sale_code']) ?></title>
-<style>
+<style nonce="<?= e(csp_nonce()) ?>">
 @page{size:80mm auto;margin:0}
 body{font:12px/1.4 "Courier New",monospace;width:72mm;margin:0 auto;padding:4mm 0;color:#000}
 h1{font-size:15px;text-align:center;margin:0}.c{text-align:center}.r{text-align:right}
 hr{border:0;border-top:1px dashed #000;margin:6px 0}table{width:100%;border-collapse:collapse}td{vertical-align:top;padding:1px 0}
 .noprint{text-align:center;margin-bottom:8px}.noprint .btn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;height:40px;padding:8px 15px;border:1px solid #0f766e;border-radius:8px;background:#0f766e;color:#fff;font:600 14px "Segoe UI",Arial,sans-serif;cursor:pointer}.noprint .btn:hover{background:#115e59}@media print{.noprint{display:none}}
 </style></head><body>
-<div class="noprint"><button class="btn primary" onclick="window.print()">In hóa đơn / Lưu PDF</button></div>
+<div class="noprint"><button class="btn primary" id="printInvoice">In hóa đơn / Lưu PDF</button></div>
 <h1><?= e(Setting::get('store_name')) ?></h1>
 <div class="c"><?= e(Setting::get('store_address')) ?><br>ĐT: <?= e(Setting::get('store_phone')) ?></div><hr>
 <div class="c"><b>HÓA ĐƠN BÁN LẺ</b><br><?= e($s['sale_code']) ?></div>
@@ -21,5 +21,8 @@ hr{border:0;border-top:1px dashed #000;margin:6px 0}table{width:100%;border-coll
 <tr><td>Thanh toán</td><td class="r"><?= $s['payment_method'] === 'cash' ? 'Tiền mặt' : 'Chuyển khoản VietQR' ?></td></tr>
 <?php if ($s['payment_method'] === 'cash'): ?><tr><td>Khách đưa</td><td class="r"><?= number_format($s['amount_paid'], 0, ',', '.') ?></td></tr><tr><td>Tiền thừa</td><td class="r"><?= number_format($s['change_amount'], 0, ',', '.') ?></td></tr><?php endif; ?></table>
 <hr><div class="c">Cảm ơn quý khách. Hẹn gặp lại!</div>
-<?php if ($autoprint): ?><script>window.onload=function(){window.print()}</script><?php endif; ?>
+<script nonce="<?= e(csp_nonce()) ?>">
+document.getElementById('printInvoice').addEventListener('click', function () { window.print(); });
+<?php if ($autoprint): ?>window.addEventListener('load', function () { window.print(); });<?php endif; ?>
+</script>
 </body></html>

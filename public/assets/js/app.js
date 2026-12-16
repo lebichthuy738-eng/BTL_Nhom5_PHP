@@ -149,6 +149,7 @@
   document.addEventListener('change', function (event) {
     var field = event.target;
     if (field.matches && field.matches('input, select, textarea') && field.getAttribute('aria-invalid') === 'true') showFieldError(field);
+    if (field.matches && field.matches('.js-submit-on-change') && field.form) field.form.submit();
   });
 
   document.addEventListener('keydown', function (event) {

@@ -3,6 +3,8 @@
 
 function e($v): string { return htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8'); }
 
+function csp_nonce(): string { return (string) ($GLOBALS['csp_nonce'] ?? ''); }
+
 function money($v): string { return number_format((float) $v, 0, ',', '.') . ' đ'; }
 
 function qty($v): string

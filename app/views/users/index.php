@@ -1,5 +1,5 @@
 <?php $title = 'Quản lý tài khoản'; $isEdit = !empty($edit); ?>
-<style>
+<style nonce="<?= e(csp_nonce()) ?>">
 .account-name{display:flex;align-items:center;gap:9px}.account-initial{display:grid;width:36px;height:36px;flex:0 0 36px;place-items:center;border-radius:50%;background:#fff1f3;color:#d93148;font-weight:700}
 </style>
 <h2>👥 Quản lý tài khoản nhân viên</h2>
@@ -28,7 +28,7 @@
         <td><div class="account-name"><span class="account-initial" aria-hidden="true"><?= e(mb_strtoupper(mb_substr($x['name'], 0, 1))) ?></span><span><?= e($x['name']) ?></span></div></td>
         <td><?= e($x['username']) ?></td>
         <td><?= $x['role'] === 'admin' ? 'Admin' : 'Nhân viên' ?></td>
-        <td><form method="post" action="<?= url('users/toggle') ?>"><?= csrf_field() ?><input type="hidden" name="id" value="<?= $x['id'] ?>"><input type="checkbox" <?= $x['active'] ? 'checked' : '' ?> onchange="this.form.submit()" <?= $x['id'] == Auth::id() ? 'disabled' : '' ?>></form></td>
+        <td><form method="post" action="<?= url('users/toggle') ?>"><?= csrf_field() ?><input type="hidden" name="id" value="<?= $x['id'] ?>"><input type="checkbox" class="js-submit-on-change" <?= $x['active'] ? 'checked' : '' ?> <?= $x['id'] == Auth::id() ? 'disabled' : '' ?>></form></td>
         <td class="actions"><a href="<?= url('users/index', ['id' => $x['id']]) ?>">Sửa</a>
           <?php if ($x['role'] !== 'admin'): ?><form method="post" action="<?= url('users/delete') ?>" data-confirm="Xóa tài khoản này?"><?= csrf_field() ?><input type="hidden" name="id" value="<?= $x['id'] ?>"><button class="link danger">Xóa</button></form><?php endif; ?>
         </td>

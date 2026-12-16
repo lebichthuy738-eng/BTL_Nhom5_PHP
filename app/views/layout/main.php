@@ -46,7 +46,7 @@ $content = preg_replace_callback('~(<h2\b[^>]*>)(.*?)(</h2>)~isu', static functi
 <link rel="stylesheet" href="<?= asset('css/style.css') ?>">
 <link rel="stylesheet" href="<?= asset('css/retail-theme.css') ?>">
 <link rel="stylesheet" href="<?= asset('css/motion.css') ?>">
-<style>
+<style nonce="<?= e(csp_nonce()) ?>">
 .topbar{background-image:linear-gradient(90deg,rgba(255,255,255,.97) 0%,rgba(255,255,255,.92) 48%,rgba(255,255,255,.48) 100%),url("<?= e(asset('images/pngtree-a-well-stocked-supermarket-produce-aisle-with-variety-of-fruits-and-image_16926227.jpg')) ?>");background-size:cover;background-position:center 55%;}
 @media(max-width:600px){.topbar{background-position:center;background-image:linear-gradient(90deg,rgba(255,255,255,.96),rgba(255,255,255,.82)),url("<?= e(asset('images/pngtree-a-well-stocked-supermarket-produce-aisle-with-variety-of-fruits-and-image_16926227.jpg')) ?>")}}
 </style>
@@ -69,7 +69,7 @@ $content = preg_replace_callback('~(<h2\b[^>]*>)(.*?)(</h2>)~isu', static functi
   <?php endforeach; ?>
   </nav>
   <div class="userbox">
-    <img class="user-avatar" src="<?= e(asset('images/images.jpg')) ?>" alt="Ảnh đại diện" style="object-fit:cover">
+    <img class="user-avatar" src="<?= e(asset('images/images.jpg')) ?>" alt="Ảnh đại diện">
     <div class="user-details"><strong><?= e($u['name']) ?></strong><small><?= $u['role'] === 'admin' ? 'Quản trị viên' : 'Nhân viên' ?></small></div>
     <a class="logout-link" href="<?= url('auth/logout') ?>">Đăng xuất</a>
   </div>

@@ -12,7 +12,7 @@
 
 ## Bảo mật khi triển khai
 - Ứng dụng tắt debug theo mặc định. Chỉ đặt biến môi trường `APP_DEBUG=1` trong môi trường phát triển cục bộ khi cần xem lỗi; không bật trên máy chủ công khai.
-- `public/.htaccess` đặt CSP, chống nhúng iframe, `nosniff` và gỡ header `X-Powered-By`. Apache cần bật `mod_headers` và cho phép `.htaccess` bằng `AllowOverride`.
+- `public/index.php` đặt CSP theo nonce cho từng phản hồi; các script/style inline được cấp nonce, không cần `unsafe-inline`. `public/.htaccess` đặt chống nhúng iframe, `nosniff` và gỡ header `X-Powered-By`. Apache cần bật `mod_headers` và cho phép `.htaccess` bằng `AllowOverride`.
 - Cookie session tự bật `Secure` khi request dùng HTTPS. Hãy triển khai qua HTTPS.
 - Các thiết lập ẩn phiên bản Apache (`ServerTokens Prod`, `ServerSignature Off`) và nâng cấp XAMPP/PHP lên bản còn được hỗ trợ cần thực hiện ở cấu hình máy chủ, không thể áp dụng an toàn từ mã ứng dụng. Xác minh các CVE được ZAP nêu với đúng bản build trước khi kết luận PHP có lỗ hổng.
 

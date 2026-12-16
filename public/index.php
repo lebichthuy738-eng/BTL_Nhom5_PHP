@@ -6,6 +6,11 @@ $cfg = require ROOT . '/config/config.php';
 date_default_timezone_set($cfg['timezone']);
 ini_set('display_errors', $cfg['debug'] ? '1' : '0');
 
+$cspNonce = base64_encode(random_bytes(18));
+$GLOBALS['csp_nonce'] = $cspNonce;
+header_remove('X-Powered-By');
+header("Content-Security-Policy: default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'; script-src 'self' 'nonce-{$cspNonce}'; script-src-attr 'none'; style-src 'self' 'nonce-{$cspNonce}' https://fonts.googleapis.com; style-src-attr 'none'; img-src 'self' data: https://img.vietqr.io; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self'");
+
 $secureCookie = !empty($_SERVER['HTTPS']) && strtolower((string) $_SERVER['HTTPS']) !== 'off';
 session_set_cookie_params(['httponly' => true, 'secure' => $secureCookie, 'samesite' => 'Lax']);
 session_start();
@@ -34,7 +39,7 @@ try {
 } catch (Throwable $e) {
     http_response_code(500);
     if ($cfg['debug']) {
-        echo '<pre style="padding:16px;color:#b00">' . e($e->getMessage()) . "\n" . e($e->getTraceAsString()) . '</pre>';
+        echo '<pre class="debug-error">' . e($e->getMessage()) . "\n" . e($e->getTraceAsString()) . '</pre>';
     } else {
         echo 'Có lỗi xảy ra. Vui lòng thử lại sau.';
     }

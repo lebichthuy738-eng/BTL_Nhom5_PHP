@@ -1,5 +1,5 @@
 <?php $title = 'Tồn kho'; $isAdmin = Auth::isAdmin(); $types = ['in' => 'Nhập', 'out' => 'Xuất', 'adjustment' => 'Điều chỉnh']; ?>
-<style>
+<style nonce="<?= e(csp_nonce()) ?>">
 .stock-adjust, .stock-list { container-type:inline-size; }
 .stock-adjust .form.cols { grid-template-columns:repeat(3,minmax(0,1fr)) auto; align-items:end; }
 .stock-adjust label, .stock-adjust select { min-width:0; }

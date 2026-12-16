@@ -2,7 +2,7 @@
 $title = 'Lịch sử đơn hàng';
 $methods = ['cash' => 'Tiền mặt', 'transfer' => 'VietQR'];
 ?>
-<style>
+<style nonce="<?= e(csp_nonce()) ?>">
 .sales-history { container-type:inline-size; }
 .sales-history .filters { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)) auto; align-items:end; }
 .sales-history .filters :is(label,input,select) { min-width:0; width:100%; }

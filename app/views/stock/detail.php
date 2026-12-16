@@ -1,6 +1,6 @@
 <?php $title = 'Chi tiết tồn kho'; $isAdmin = Auth::isAdmin(); $types = ['in' => 'Nhập', 'out' => 'Xuất', 'adjustment' => 'Điều chỉnh'];
 $status = $p['stock'] <= 0 ? ['Hết hàng', 'off'] : ($p['stock'] <= $p['min_stock'] ? ['Sắp hết', 'warn'] : ['Đủ hàng', 'ok']); ?>
-<style>
+<style nonce="<?= e(csp_nonce()) ?>">
 .stock-summary { container-type:inline-size; }
 .stock-summary .kv { grid-template-columns:repeat(3,minmax(0,1fr)); overflow-wrap:anywhere; }
 #sua.grid2 { align-items:stretch; margin-bottom:18px; }
@@ -55,7 +55,7 @@ foreach ($batches as $b):
   else $bs = ['Còn hạn', 'ok']; ?>
 <tr class="<?= $b['remaining_qty'] <= 0 ? 'muted-row' : '' ?>"><td><a href="<?= url('purchases/view', ['id' => $b['purchase_id']]) ?>"><?= e($b['order_code']) ?></a></td>
 <td><?= date_vn($b['created_at']) ?></td><td class="r"><?= qty($b['quantity']) ?></td><td class="r"><b><?= qty($b['remaining_qty']) ?></b></td>
-<td><?php if ($isAdmin): ?><form class="inline" method="post" action="<?= url('stock/batchExpiry') ?>"><?= csrf_field() ?><input type="hidden" name="item_id" value="<?= $b['id'] ?>"><input type="date" style="width:140px" name="expiry_date" value="<?= e($b['expiry_date']) ?>"><button class="link">Sửa</button></form><?php else: ?><?= date_vn($b['expiry_date']) ?: '—' ?><?php endif; ?></td>
+<td><?php if ($isAdmin): ?><form class="inline" method="post" action="<?= url('stock/batchExpiry') ?>"><?= csrf_field() ?><input type="hidden" name="item_id" value="<?= $b['id'] ?>"><input type="date" class="expiry-date-input" name="expiry_date" value="<?= e($b['expiry_date']) ?>"><button class="link">Sửa</button></form><?php else: ?><?= date_vn($b['expiry_date']) ?: '—' ?><?php endif; ?></td>
 <td><span class="tag <?= $bs[1] ?>"><?= $bs[0] ?></span></td>
 <?php if ($isAdmin): ?><td><?php if ($b['remaining_qty'] > 0): ?><form method="post" action="<?= url('stock/batchDispose') ?>" data-confirm="Hủy phần còn lại của lô này khỏi kho?"><?= csrf_field() ?><input type="hidden" name="item_id" value="<?= $b['id'] ?>"><button class="link danger">Hủy lô</button></form><?php endif; ?></td><?php endif; ?></tr>
 <?php endforeach; if ($unbatched > 0): ?><tr><td colspan="3"><i>Tồn không rõ lô (do điều chỉnh tăng tay)</i></td><td class="r"><b><?= qty($unbatched) ?></b></td><td colspan="<?= $isAdmin ? 3 : 2 ?>" class="muted">Được trừ sau cùng</td></tr><?php endif; ?></tbody></table></div></div>

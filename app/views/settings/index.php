@@ -15,7 +15,7 @@
     <div class="center"><img id="qrPreview" alt="Xem trước VietQR" width="220" hidden><p class="muted" id="qrHint">Nhập số tài khoản để xem trước mã QR</p></div></div>
   <div class="row full"><button class="btn primary">Lưu cấu hình</button></div>
 </form>
-<script>
+<script nonce="<?= e(csp_nonce()) ?>">
 (function(){var b=document.getElementById('bank_bin'),a=document.getElementById('bank_account'),n=document.getElementById('bank_name'),i=document.getElementById('qrPreview'),h=document.getElementById('qrHint');
 function u(){if(a.value.length<6){i.hidden=true;h.hidden=false;return}
 i.src='https://img.vietqr.io/image/'+b.value+'-'+a.value+'-compact2.png?accountName='+encodeURIComponent(n.value);i.hidden=false;h.hidden=true}

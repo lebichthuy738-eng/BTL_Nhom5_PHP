@@ -14,7 +14,7 @@
 </div>
 <div class="grid2">
 <div class="card"><h3>Doanh thu theo ngày</h3>
-  <?php foreach ($days as $d): ?><div class="bar"><span><?= date_vn($d['d']) ?></span><i style="width:<?= max(2, round($d['revenue'] / $max * 100)) ?>%"></i><em><?= money($d['revenue']) ?></em></div><?php endforeach; ?>
+  <?php foreach ($days as $d): $barWidth = max(2, round($d['revenue'] / $max * 100)); ?><div class="bar"><span><?= date_vn($d['d']) ?></span><progress class="bar-progress" min="0" max="100" value="<?= $barWidth ?>" aria-label="Doanh thu <?= e(date_vn($d['d'])) ?>"></progress><em><?= money($d['revenue']) ?></em></div><?php endforeach; ?>
   <?php if (!$days): ?><p class="muted">Không có dữ liệu</p><?php endif; ?></div>
 <div class="card"><h3>Top sản phẩm bán chạy</h3><table class="table"><thead><tr><th>Sản phẩm</th><th class="r">SL</th><th class="r">Doanh thu</th><th class="r">Lợi nhuận</th></tr></thead><tbody>
 <?php foreach ($top as $t): ?><tr><td><?= e($t['name']) ?></td><td class="r"><?= qty($t['qty']) ?></td><td class="r"><?= money($t['revenue']) ?></td><td class="r"><?= money($t['profit']) ?></td></tr><?php endforeach; ?></tbody></table></div>
