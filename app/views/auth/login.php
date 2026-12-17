@@ -43,7 +43,7 @@
         <h2>Đăng nhập</h2>
         <p class="form-subtitle">Nhập thông tin để tiếp tục vào hệ thống.</p>
 
-        <?php if ($f = flash()): ?>
+        <?php $f = ($_SERVER['REQUEST_METHOD'] === 'GET') ? flash() : null; if ($f): ?>
           <div class="auth-alert <?= e($f['type']) ?>" role="status">
             <?= e($f['msg']) ?>
           </div>
@@ -60,9 +60,10 @@
           <input
             name="username"
             autocomplete="username"
+            maxlength="50"
             required
             autofocus
-            value="<?= e($username ?? post('username')) ?>">
+            value="<?= e($username ?? '') ?>">
         </label>
 
         <label class="login-field">

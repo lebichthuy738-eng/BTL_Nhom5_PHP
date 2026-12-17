@@ -12,8 +12,14 @@ class User
         return Database::one('SELECT * FROM users WHERE id=?', [$id]);
     }
 
+    public static function isValidUsername(string $u): bool
+    {
+        return (bool) preg_match('/^[a-zA-Z0-9_.@-]{1,50}$/', $u);
+    }
+
     public static function findByUsername(string $u): ?array
     {
+        if (!self::isValidUsername($u)) return null;
         return Database::one('SELECT * FROM users WHERE username=?', [$u]);
     }
 

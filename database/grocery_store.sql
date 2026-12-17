@@ -11,7 +11,12 @@ SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
 START TRANSACTION;
 SET time_zone = "+00:00";
 
-
+CREATE DATABASE IF NOT EXISTS grocery_store CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE grocery_store;
+SET NAMES utf8mb4;
+SET FOREIGN_KEY_CHECKS=0;
+DROP TABLE IF EXISTS settings, stock_movements, sale_items, sales, purchase_items, purchase_orders, customers, products, suppliers, categories, users;
+SET FOREIGN_KEY_CHECKS=1;
 /*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
 /*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
 /*!40101 SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;

@@ -57,13 +57,35 @@ function csrf_token(): string
     return $_SESSION['csrf'];
 }
 
-function csrf_field(): string { return '<input type="hidden" name="_csrf" value="' . csrf_token() . '">'; }
+function csrf_rotate(): void
+{
+    $_SESSION['csrf'] = bin2hex(random_bytes(32));
+}
+
+function csrf_field(): string
+{
+    $raw = hex2bin(csrf_token());
+    $mask = random_bytes(32);
+    $masked = bin2hex($mask . ($mask ^ $raw));
+    return '<input type="hidden" name="_csrf" value="' . e($masked) . '">';
+}
 
 function csrf_check(): void
 {
-    $t = $_POST['_csrf'] ?? ($_SERVER['HTTP_X_CSRF_TOKEN'] ?? '');
-    if (!hash_equals($_SESSION['csrf'] ?? '', (string) $t)) {
-        http_response_code(419);
+    $t = (string) ($_POST['_csrf'] ?? ($_SERVER['HTTP_X_CSRF_TOKEN'] ?? ''));
+    $sessionHex = csrf_token();
+    $valid = false;
+    if (strlen($t) === 64 && ctype_xdigit($t)) {
+        $valid = hash_equals($sessionHex, strtolower($t));
+    } elseif (strlen($t) === 128 && ctype_xdigit($t)) {
+        $bin = hex2bin($t);
+        if ($bin !== false) {
+            $unmasked = bin2hex(substr($bin, 0, 32) ^ substr($bin, 32, 32));
+            $valid = hash_equals($sessionHex, $unmasked);
+        }
+    }
+    if (!$valid) {
+        http_response_code(403);
         exit('Phiên làm việc không hợp lệ (CSRF). Vui lòng tải lại trang.');
     }
 }

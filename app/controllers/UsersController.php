@@ -53,6 +53,10 @@ class UsersController extends Controller
                 flash('Cần nhập tên đăng nhập, mật khẩu (≥6 ký tự) và mã PIN khôi phục', 'error');
                 redirect('users/index');
             }
+            if (!User::isValidUsername($d['username'])) {
+                flash('Tên đăng nhập chỉ gồm chữ, số và các ký tự _ . @ - (tối đa 50 ký tự)', 'error');
+                redirect('users/index');
+            }
             if (User::usernameTaken($d['username'])) {
                 flash('Tên đăng nhập đã tồn tại.', 'error');
                 redirect('users/index');

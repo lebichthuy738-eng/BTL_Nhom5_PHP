@@ -3,6 +3,9 @@
 @page{size:80mm auto;margin:0}
 body{font:12px/1.4 "Courier New",monospace;width:72mm;margin:0 auto;padding:4mm 0;color:#000}
 h1{font-size:15px;text-align:center;margin:0}.c{text-align:center}.r{text-align:right}
+.customer-info { break-inside: avoid; }
+.customer-info div { display: flex; align-items: baseline; gap: 1mm; line-height: 7mm; }
+.customer-info div::after { content: ""; flex: 1; border-bottom: 1px dotted #000; }
 hr{border:0;border-top:1px dashed #000;margin:6px 0}table{width:100%;border-collapse:collapse}td{vertical-align:top;padding:1px 0}
 .noprint{text-align:center;margin-bottom:8px}.noprint .btn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;height:40px;padding:8px 15px;border:1px solid #0f766e;border-radius:8px;background:#0f766e;color:#fff;font:600 14px "Segoe UI",Arial,sans-serif;cursor:pointer}.noprint .btn:hover{background:#115e59}@media print{.noprint{display:none}}
 </style></head><body>
@@ -11,6 +14,12 @@ hr{border:0;border-top:1px dashed #000;margin:6px 0}table{width:100%;border-coll
 <div class="c"><?= e(Setting::get('store_address')) ?><br>ĐT: <?= e(Setting::get('store_phone')) ?></div><hr>
 <div class="c"><b>HÓA ĐƠN BÁN LẺ</b><br><?= e($s['sale_code']) ?></div>
 <div>Ngày: <?= date_vn($s['created_at'], true) ?><br>Thu ngân: <?= e($s['user_name']) ?></div><hr>
+<div class="customer-info">
+  <div>Khách hàng:</div>
+  <div>Địa chỉ:</div>
+  <div>SĐT:</div>
+</div>
+<hr>
 <table><?php foreach ($items as $i): ?>
 <tr><td colspan="3"><?= e($i['name']) ?></td></tr>
 <tr><td><?= qty($i['quantity']) ?> x <?= number_format($i['sell_price'], 0, ',', '.') ?></td><td></td><td class="r"><?= number_format($i['subtotal'], 0, ',', '.') ?></td></tr>

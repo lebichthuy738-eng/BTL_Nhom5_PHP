@@ -7,7 +7,7 @@
     <link rel="stylesheet" href="<?= asset('css/auth.css') ?>">
   </head>
   <body class="auth-page">
-    <?php $f = flash(); ?>
+    <?php $f = ($_SERVER['REQUEST_METHOD'] === 'GET') ? flash() : null; ?>
     <main class="login-layout">
       <section class="login-intro">
         <div class="brand-row">
@@ -36,8 +36,7 @@
           <?php if ($error): ?><div class="auth-alert" role="alert"><?= e($error) ?></div><?php endif; ?>
           <?= csrf_field() ?>
           <?php if ($step === 1): ?>
-            <input type="hidden" name="step" value="1">
-            <label class="login-field"><span>Tên đăng nhập</span><input name="username" autocomplete="username" value="<?= e($username) ?>" required autofocus></label>
+            <label class="login-field"><span>Tên đăng nhập</span><input name="username" autocomplete="username" maxlength="50" value="<?= e($username) ?>" required autofocus></label>
             <button class="login-button" type="submit">Tiếp tục <span aria-hidden="true">→</span></button>
           <?php else: ?>
             <input type="hidden" name="step" value="2">

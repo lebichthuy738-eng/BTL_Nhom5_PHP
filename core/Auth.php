@@ -10,6 +10,7 @@ class Auth
     public static function login(array $u): void
     {
         session_regenerate_id(true);
+        unset($_SESSION['csrf']);
         $_SESSION['user'] = [
             'id' => (int) $u['id'], 'name' => $u['name'], 'username' => $u['username'], 'role' => $u['role'],
             'avatar_path' => $u['avatar_path'] ?? null

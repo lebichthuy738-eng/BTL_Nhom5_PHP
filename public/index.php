@@ -12,6 +12,8 @@ header_remove('X-Powered-By');
 header("Content-Security-Policy: default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'; script-src 'self' 'nonce-{$cspNonce}'; script-src-attr 'none'; style-src 'self' 'nonce-{$cspNonce}' https://fonts.googleapis.com; style-src-attr 'none'; img-src 'self' data: https://img.vietqr.io; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self'");
 
 $secureCookie = !empty($_SERVER['HTTPS']) && strtolower((string) $_SERVER['HTTPS']) !== 'off';
+ini_set('session.use_strict_mode', '1');
+ini_set('session.use_only_cookies', '1');
 session_set_cookie_params(['httponly' => true, 'secure' => $secureCookie, 'samesite' => 'Lax']);
 session_start();
 
