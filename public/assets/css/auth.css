@@ -253,10 +253,10 @@
       width: 100%;
       height: 40px;
       margin-top: 2px;
-      border: 1px solid var(--pri, #0f766e);
+      border: 1px solid #df364d;
       border-radius: 8px;
       color: #fff;
-      background: var(--pri, #0f766e);
+      background: #df364d;
       font: inherit;
       font-size: 14px;
       font-weight: 600;
@@ -264,7 +264,29 @@
       transition: background .18s;
     }
 
-    .login-button:hover { background: #115e59; }
+    .login-button:hover { background: #c72f44; }
+
+    .password-input-wrap { position: relative; display: block !important; margin: 0 !important; }
+    .login-field .password-input-wrap input { padding-right: 50px; }
+    .password-toggle {
+      position: absolute;
+      top: 50%;
+      right: 8px;
+      display: grid;
+      width: 36px;
+      height: 36px;
+      padding: 7px;
+      place-items: center;
+      border: 0;
+      border-radius: 7px;
+      color: #77777c;
+      background: transparent;
+      cursor: pointer;
+      transform: translateY(-50%);
+    }
+    .password-toggle:hover { color: #c72f44; background: #fff0f1; }
+    .password-toggle:focus-visible { outline: 2px solid #df364d; outline-offset: 1px; }
+    .password-toggle svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
     .login-button span {
       margin-left: 8px;

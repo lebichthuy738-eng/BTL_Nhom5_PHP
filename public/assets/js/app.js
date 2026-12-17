@@ -129,6 +129,11 @@
     }, 15000);
   });
 
+  document.addEventListener('click', function (event) {
+    var link = event.target.closest('a[data-confirm]');
+    if (link && !window.confirm(link.getAttribute('data-confirm'))) event.preventDefault();
+  });
+
   document.addEventListener('invalid', function (event) {
     var field = event.target;
     if (field.form) field.form.classList.add('has-validation-error');

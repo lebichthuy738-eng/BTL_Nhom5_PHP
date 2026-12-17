@@ -44,7 +44,15 @@
             <div class="security-question-panel"><span>CÂU HỎI BẢO MẬT</span><strong><?= e($question) ?></strong></div>
             <label class="login-field"><span>Câu trả lời bảo mật</span><input name="answer" autocomplete="off" required autofocus placeholder="Nhập câu trả lời đã thiết lập"></label>
             <label class="login-field"><span>Mã PIN khôi phục (6 số)</span><input name="pin" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="\d{6}" required></label>
-            <label class="login-field"><span>Mật khẩu mới</span><input type="password" name="new_password" autocomplete="new-password" minlength="6" required placeholder="Ít nhất 6 ký tự"></label>
+            <label class="login-field">
+              <span>Mật khẩu mới</span>
+              <span class="password-input-wrap">
+                <input type="password" name="new_password" autocomplete="new-password" minlength="6" required placeholder="Ít nhất 6 ký tự">
+                <button class="password-toggle" type="button" aria-label="Hiện mật khẩu" aria-pressed="false" data-password-toggle>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+              </span>
+            </label>
             <button class="login-button" type="submit">Đặt lại mật khẩu <span aria-hidden="true">→</span></button>
           <?php endif; ?>
           <p class="recover-link"><a href="<?= url('auth/login') ?>">← Quay lại đăng nhập</a></p>
@@ -52,5 +60,6 @@
         </form>
       </section>
     </main>
+  <script src="<?= asset('js/auth.js') ?>"></script>
   </body>
 </html>

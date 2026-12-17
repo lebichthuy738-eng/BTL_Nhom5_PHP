@@ -71,7 +71,7 @@ $content = preg_replace_callback('~(<h2\b[^>]*>)(.*?)(</h2>)~isu', static functi
   <div class="userbox">
     <img class="user-avatar" src="<?= e(asset('images/images.jpg')) ?>" alt="Ảnh đại diện">
     <div class="user-details"><strong><?= e($u['name']) ?></strong><small><?= $u['role'] === 'admin' ? 'Quản trị viên' : 'Nhân viên' ?></small></div>
-    <a class="logout-link" href="<?= url('auth/logout') ?>">Đăng xuất</a>
+    <a class="logout-link" href="<?= url('auth/logout') ?>" data-confirm="Bạn có chắc chắn muốn đăng xuất không?">Đăng xuất</a>
   </div>
 </aside>
 <main class="content">

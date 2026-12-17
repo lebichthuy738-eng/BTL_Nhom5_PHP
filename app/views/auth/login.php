@@ -68,11 +68,16 @@
 
         <label class="login-field">
           <span>Mật khẩu</span>
-          <input
-            type="password"
-            name="password"
-            autocomplete="current-password"
-            required>
+          <span class="password-input-wrap">
+            <input
+              type="password"
+              name="password"
+              autocomplete="current-password"
+              required>
+            <button class="password-toggle" type="button" aria-label="Hiện mật khẩu" aria-pressed="false" data-password-toggle>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </span>
         </label>
 
         <button class="login-button" type="submit">
@@ -90,5 +95,6 @@
       </form>
     </section>
   </main>
+<script src="<?= asset('js/auth.js') ?>"></script>
 </body>
 </html>
